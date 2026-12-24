@@ -26,6 +26,13 @@ public class ResourceController {
 		rs.getResource(fileId, request, response);
 	}
 
+	// 本机解码探测专用的源文件视频流（始终返回源文件、禁止缓存）
+	@RequestMapping("/getProbe/{fileId}")
+	public void getProbe(@PathVariable("fileId") String fileId, HttpServletRequest request,
+			HttpServletResponse response) {
+		rs.getProbeResource(fileId, request, response);
+	}
+
 	// 以PDF格式获取word预览视图
 	@RequestMapping("/getWordView/{fileId}")
 	public void getWordView(@PathVariable("fileId") String fileId, HttpServletRequest request,
@@ -58,6 +65,12 @@ public class ResourceController {
 	@RequestMapping("/getVideoTranscodeStatus.ajax")
 	public @ResponseBody String getVideoTranscodeStatus(HttpServletRequest request) {
 		return rs.getVideoTranscodeStatus(request);
+	}
+
+	// 取消视频转码：用户离开播放页时调用，中止正在进行的转码并清理临时输出
+	@RequestMapping("/cancelVideoTranscode.ajax")
+	public @ResponseBody String cancelVideoTranscode(HttpServletRequest request) {
+		return rs.cancelVideoTranscode(request);
 	}
 
 	// 获取公告新的的MD5，如果没有公告信息，则返回null

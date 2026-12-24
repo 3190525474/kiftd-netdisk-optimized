@@ -39,8 +39,8 @@ public class PlayVideoServiceImpl implements PlayVideoService {
 		final String fileId = request.getParameter("fileId");
 		if (fileId != null && fileId.length() > 0) {
 			final Node f = this.fm.queryById(fileId);
-			final VideoInfo vi = new VideoInfo(f);
 			if (f != null) {
+				final VideoInfo vi = new VideoInfo(f);
 				final String account = (String) request.getSession().getAttribute("ACCOUNT");
 				if (ConfigureReader.instance().authorized(account, AccountAuth.DOWNLOAD_FILES,
 						fu.getAllFoldersId(f.getFileParentFolder()))
@@ -58,7 +58,9 @@ public class PlayVideoServiceImpl implements PlayVideoService {
 							}
 							MultimediaObject mo = new MultimediaObject(target, kfl);
 							try {
-								if (mo.getInfo().getVideo().getDecoder().indexOf("h264") >= 0) {
+								String decoder = mo.getInfo().getVideo().getDecoder();
+								vi.setVideoCodec(normalizeCodec(decoder));
+								if (decoder != null && decoder.toLowerCase(java.util.Locale.ROOT).contains("h264")) {
 									vi.setNeedEncode("N");
 									return vi;
 								}
@@ -69,6 +71,7 @@ public class PlayVideoServiceImpl implements PlayVideoService {
 							}
 							// 对于其他编码格式，则设定需要转码
 							vi.setNeedEncode("Y");
+							VideoTranscodeUtil.markNeedEncode(f.getFileId());
 						} else {
 							vi.setNeedEncode("N");// 如果禁用了ffmpeg，那么怎么都不需要转码
 						}
@@ -81,6 +84,18 @@ public class PlayVideoServiceImpl implements PlayVideoService {
 					case "flv":
 						if (kfl.isEnableFFmpeg()) {
 							vi.setNeedEncode("Y");
+							VideoTranscodeUtil.markNeedEncode(f.getFileId());
+							// 探测视频编码，供前端判断本机是否可直接解码（HEVC/VP9 等）
+							try {
+								File target = fbu.getFileFromBlocks(f);
+								if (target != null && target.isFile()) {
+									MultimediaObject mo = new MultimediaObject(target, kfl);
+									if (mo.getInfo().getVideo() != null) {
+										vi.setVideoCodec(normalizeCodec(mo.getInfo().getVideo().getDecoder()));
+									}
+								}
+							} catch (Exception ignored) {
+							}
 						} else {
 							vi.setNeedEncode("N");
 						}
@@ -92,6 +107,40 @@ public class PlayVideoServiceImpl implements PlayVideoService {
 			}
 		}
 		return null;
+	}
+
+	/** 将 jave 返回的解码器描述归一化为简短编码名（hevc/h264/vp9/...），供前端判断本机解码能力。 */
+	private static String normalizeCodec(final String decoder) {
+		if (decoder == null) {
+			return "";
+		}
+		final String d = decoder.toLowerCase(java.util.Locale.ROOT);
+		if (d.contains("hevc") || d.contains("h265") || d.contains("h.265")) {
+			return "hevc";
+		}
+		if (d.contains("h264") || d.contains("avc") || d.contains("h.264")) {
+			return "h264";
+		}
+		if (d.contains("vp9")) {
+			return "vp9";
+		}
+		if (d.contains("vp8")) {
+			return "vp8";
+		}
+		if (d.contains("av1")) {
+			return "av1";
+		}
+		if (d.contains("mpeg4")) {
+			return "mpeg4";
+		}
+		if (d.contains("mpeg2") || d.contains("mpeg1")) {
+			return "mpeg2";
+		}
+		if (d.contains("vc1") || d.contains("wmv")) {
+			return "wmv3";
+		}
+		int sp = d.indexOf(' ');
+		return sp > 0 ? d.substring(0, sp) : d;
 	}
 
 	@Override

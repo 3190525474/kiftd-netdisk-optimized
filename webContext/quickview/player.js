@@ -148,6 +148,9 @@
 	/* ---------- override back: close tab, fallback to home ---------- */
 	window.reMainPage = function () {
 		try {
+			if (typeof window.cancelTranscodeIfNeeded === 'function') window.cancelTranscodeIfNeeded();
+		} catch (e) {}
+		try {
 			if (window.tReq && window.tReq.abort) window.tReq.abort();
 		} catch (e) {}
 		if (window.tTimer) window.clearTimeout(window.tTimer);

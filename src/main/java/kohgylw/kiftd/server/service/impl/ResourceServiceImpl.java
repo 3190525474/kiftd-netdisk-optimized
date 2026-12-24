@@ -101,13 +101,22 @@ public class ResourceServiceImpl implements ResourceService {
 						case ".mkv":
 						case ".flv":
 							if (kfl.isEnableFFmpeg()) {
-								contentType = "video/mp4";
 								synchronized (VideoTranscodeUtil.videoTranscodeThreads) {
 									VideoTranscodeThread vtt = VideoTranscodeUtil.videoTranscodeThreads.get(fid);
+									if (VideoTranscodeUtil.DEBUG) {
+										Printer.instance.print("[tc-debug] resource " + fid + " entry=" + (vtt == null ? "null" : vtt.getProgress()));
+									}
+									if (vtt == null && VideoTranscodeUtil.isNeedEncode(fid)) {
+										// 需要转码的源文件：浏览器多半无法直接解码，响应禁止按 max-age 缓存，
+										// 否则等转码完成后播放同一 URL 会命中缓存的源文件导致“有声音没画面”
+										request.setAttribute("kf.noCacheResource", Boolean.TRUE);
+									}
 									if (vtt != null) {// 针对需要转码的视频（在转码列表中存在）
 										File f = new File(ConfigureReader.instance().getTemporaryfilePath(),
 												vtt.getOutputFileName());
 										if (f.isFile() && vtt.getProgress().equals("FIN")) {// 判断是否转码成功
+											vtt.touch();// 正在播放，续期缓存
+											contentType = "video/mp4";// 转码产物为 H.264 MP4
 											file = f;// 成功，则播放它
 										} else {
 											try {
@@ -141,6 +150,42 @@ public class ResourceServiceImpl implements ResourceService {
 		}
 		try {
 			//  处理无法下载的资源
+			response.sendError(404);
+		} catch (IOException e) {
+		}
+	}
+
+	@Override
+	public void getProbeResource(final String fid, final HttpServletRequest request, final HttpServletResponse response) {
+		final String account = (String) request.getSession().getAttribute("ACCOUNT");
+		if (fid != null) {
+			final Node n = nm.queryById(fid);
+			if (n != null) {
+				if (ConfigureReader.instance().authorized(account, AccountAuth.DOWNLOAD_FILES,
+						fu.getAllFoldersId(n.getFileParentFolder()))
+						&& ConfigureReader.instance().accessFolder(fm.queryById(n.getFileParentFolder()), account)) {
+					final File file = fbu.getFileFromBlocks(n);
+					if (file != null && file.isFile()) {
+						String suffix = "";
+						if (n.getFileName().indexOf(".") >= 0) {
+							suffix = n.getFileName().substring(n.getFileName().lastIndexOf(".")).trim().toLowerCase();
+						}
+						final String contentType = ctm.getContentType(suffix);
+						// 探测通道一律返回原始文件流且禁止缓存（独立路径，不污染转码播放的媒体缓存）
+						request.setAttribute("kf.noCacheResource", Boolean.TRUE);
+						sendResource(file, n.getFileName(), contentType, request, response);
+						return;
+					}
+				} else {
+					try {
+						response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+					} catch (IOException e) {
+					}
+					return;
+				}
+			}
+		}
+		try {
 			response.sendError(404);
 		} catch (IOException e) {
 		}
@@ -222,7 +267,11 @@ public class ResourceServiceImpl implements ResourceService {
 			response.setHeader("Accept-Ranges", "bytes");
 			response.setHeader("ETag", this.fbu.getETag(resource));
 			response.setHeader("Last-Modified", ServerTimeUtil.getLastModifiedFormBlock(resource));
-			response.setHeader("Cache-Control", "max-age=" + RESOURCE_CACHE_MAX_AGE);
+			if (Boolean.TRUE.equals(request.getAttribute("kf.noCacheResource"))) {
+				response.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+			} else {
+				response.setHeader("Cache-Control", "max-age=" + RESOURCE_CACHE_MAX_AGE);
+			}
 			// 第一次请求只返回content length来让客户端请求多次实际数据
 			final String ifRange = request.getHeader("If-Range");
 			if (range != null && range.startsWith("bytes=")
@@ -376,6 +425,29 @@ public class ResourceServiceImpl implements ResourceService {
 			}
 		}
 		return "ERROR";
+	}
+
+	@Override
+	public String cancelVideoTranscode(HttpServletRequest request) {
+		final String fId = request.getParameter("fileId");
+		if (fId == null || fId.isEmpty()) {
+			return "ERROR";
+		}
+		try {
+			final Node n = nm.queryById(fId);
+			if (n == null) {
+				return "ERROR";
+			}
+			final String account = (String) request.getSession().getAttribute("ACCOUNT");
+			if (!(ConfigureReader.instance().authorized(account, AccountAuth.DOWNLOAD_FILES,
+					fu.getAllFoldersId(n.getFileParentFolder()))
+					&& ConfigureReader.instance().accessFolder(fm.queryById(n.getFileParentFolder()), account))) {
+				return "ERROR";
+			}
+			return vtu.cancel(fId);
+		} catch (Exception e) {
+			return "ERROR";
+		}
 	}
 
 	// 对PPT预览的实现

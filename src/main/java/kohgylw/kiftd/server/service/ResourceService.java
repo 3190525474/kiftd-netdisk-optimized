@@ -99,6 +99,31 @@ public interface ResourceService {
 
 	/**
 	 * 
+	 * <h2>取消视频转码</h2>
+	 * <p>
+	 * 当用户关闭/离开播放页时调用，中止正在进行的转码进程并清理未完成的临时输出；
+	 * 已完成的转码缓存不会被删除。
+	 * </p>
+	 * 
+	 * @param request
+	 *            javax.servlet.http.HttpServletRequest 请求对象（fileId 参数）
+	 * @return java.lang.String OK 或 ERROR
+	 */
+	public String cancelVideoTranscode(HttpServletRequest request);
+
+	/**
+	 * 
+	 * <h2>获取源文件视频流（本机解码探测专用）</h2>
+	 * <p>
+	 * 与 getResource 不同：始终返回原始文件流（不返回转码产物），并禁止缓存。
+	 * 前端在判断本机是否可直接解码 HEVC 等编码时使用独立路径，避免浏览器媒体缓存把源文件
+	 * 响应缓存到播放 URL 上，导致转码完成后仍播放到无法解码的源文件。
+	 * </p>
+	 */
+	public void getProbeResource(String fid, HttpServletRequest request, HttpServletResponse response);
+
+	/**
+	 * 
 	 * <h2>获取LRC文本内容</h2>
 	 * <p>
 	 * 以标准UTF-8编码获取LRC歌词，该方法不支持断点续传。

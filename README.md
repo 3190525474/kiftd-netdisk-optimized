@@ -78,6 +78,7 @@
 - 全新卡片网格 / 列表双视图，面包屑导航、返回上级、当前目录实时搜索、全局搜索（`alt` 开头）
 - 多选模式与批量操作：批量删除、批量打包下载（ZIP）
 - 在线预览：视频（拖动进度条 / Range 断点播放）、图片（缩略图懒加载与查看器）、音频播放器、PDF / Word / PPT / TXT 在线预览
+- **视频转码加速与兜底**：H.264 视频直接播放；HEVC/H.265 等需转码的视频优先使用 GPU NVENC 硬件编码（无显卡时回退 libx264 veryfast），H.264 源（MKV/MOV 等）仅重封装（秒级）；设备本身支持该编码时直接本机播放，服务器转码并发已满自动切到本机解码、不支持则排队等待；关闭播放页或 30 秒无轮询自动中止转码并清理临时文件
 - 拖拽上传与上传队列；大于 8MB 的文件自动切换为 **4MB 分片断点续传**（中断后重新拖入同一文件自动续传）
 - 顶部工具面板：收藏夹、最近访问、回收站、我的分享、通知中心、扫码访问（二维码）、存储用量
 - 暗色模式、PWA（可安装到桌面 / 手机主屏幕）、响应式适配手机与平板
@@ -189,6 +190,7 @@ See the [Screenshots](#界面截图--screenshots) section above, or browse [`doc
 ### Highlights
 - **Responsive modern UI (desktop + mobile)**: card grid / list views, breadcrumbs, instant folder search, multi-select, batch download (ZIP), drag-and-drop upload queue, lazy-loaded image/video thumbnails
 - **Media & document preview**: streaming video with Range seeking, image viewer, audio player, PDF / Word / PPT / TXT preview
+- **Smart video transcoding**: H.264 plays directly; videos needing conversion (HEVC/H.265 etc.) use GPU NVENC hardware encoding when available (libx264 veryfast fallback), H.264 sources are remuxed in seconds; clients try native decoding first and fall back to it when the server queue is busy (otherwise wait in queue); leaving the player aborts running transcodes automatically
 - **Resumable uploads**: files larger than 8 MB are uploaded in 4 MB chunks with resume support after interruption
 - **Dark mode & PWA**: installable on desktop and mobile home screens; built-in QR code for mobile access
 - **Recycle bin & quotas**: soft delete with restore / purge (configurable retention), global and per-account storage quotas with in-app notifications and SMTP alerts
