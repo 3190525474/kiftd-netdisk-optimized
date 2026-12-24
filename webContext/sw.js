@@ -1,5 +1,5 @@
 /* KIFT PWA Service Worker：仅缓存静态界面资源，不缓存任何 .ajax/.do/api 数据请求 */
-const CACHE = 'kift-shell-v20261224g';
+const CACHE = 'kift-shell-v20261224h';
 const SHELL = [
   '/home.html', '/prv/login.html', '/prv/signup.html', '/share.html',
   '/css/cloud.css', '/css/site.css', '/css/auth.css', '/css/extras.css', '/css/admin.css',

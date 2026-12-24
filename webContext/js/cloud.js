@@ -385,7 +385,8 @@
 	var videoPending = {};
 	var videoQueue = [];
 	var videoActive = 0;
-	var VIDEO_MAX = 3;
+	var VIDEO_MAX = 2;
+	var activeVideoCancels = {};
 
 	function observeVideoThumbs(root) {
 		var nodes = root.querySelectorAll('.kf-thumb[data-kind="video"], .kf-rowthumb[data-kind="video"]');
@@ -419,7 +420,7 @@
 						enqueueVideoThumb(en.target);
 					}
 				});
-			}, { rootMargin: '260px 0px' });
+			}, { rootMargin: '120px 0px' });
 		}
 		for (var k = 0; k < list.length; k++) {
 			state.io.observe(list[k]);
@@ -447,12 +448,21 @@
 	}
 
 	function pumpVideoQueue() {
+		// 后台标签页不抓取视频缩略图，避免多标签时占满浏览器的同站连接数
+		if (document.hidden) return;
 		while (videoActive < VIDEO_MAX && videoQueue.length) {
 			(function () {
 				var id = videoQueue.shift();
 				videoActive++;
-				captureVideoFrame(id, function (res) {
+				var cancel = captureVideoFrame(id, function (res) {
 					videoActive--;
+					delete activeVideoCancels[id];
+					if (res === '__paused__') {
+						// 标签页切到后台：保留队列与占位，等回到前台继续，不标记失败
+						videoQueue.unshift(id);
+						if (!document.hidden) setTimeout(pumpVideoQueue, 0);
+						return;
+					}
 					var els = videoPending[id] || [];
 					delete videoPending[id];
 					if (res) {
@@ -465,8 +475,27 @@
 					}
 					pumpVideoQueue();
 				});
+				if (cancel) activeVideoCancels[id] = cancel;
 			})();
 		}
+	}
+
+	function bindVideoVisibility() {
+		try {
+			document.addEventListener('visibilitychange', function () {
+				if (document.hidden) {
+					var ids = Object.keys(activeVideoCancels);
+					for (var i = 0; i < ids.length; i++) {
+						var fn = activeVideoCancels[ids[i]];
+						if (fn) { try { fn(); } catch (e) {} }
+					}
+				} else {
+					var grid = document.getElementById('kfGrid');
+					if (grid) observeVideoThumbs(grid);
+					pumpVideoQueue();
+				}
+			});
+		} catch (e) {}
 	}
 
 	function applyVideoThumb(el, res) {
@@ -589,6 +618,9 @@
 		});
 
 		video.src = 'homeController/downloadFile.do?fileId=' + encodeURIComponent(fileId);
+		return function () {
+			finish('__paused__');
+		};
 	}
 
 	function isTooDark(ctx, w, h) {
@@ -1092,6 +1124,7 @@
 		bindGridEvents();
 		bindListEvents();
 		bindSelectionUI();
+		bindVideoVisibility();
 
 		var seg = document.getElementById('kfViewToggle');
 		if (seg) {
