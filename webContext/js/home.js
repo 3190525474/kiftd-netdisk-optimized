@@ -563,6 +563,12 @@ function showFolderView(fid, targetId) {
 			fid: fid
 		},
 		url: 'homeController/getFolderView.ajax',
+		timeout: 15000,
+		error: function() {
+			// 网络超时/失败时必须结束加载态，避免“一直加载中”且无法重试
+			endLoading();
+			try { doAlert(); } catch (e) {}
+		},
 		success: function(result) {
 			endLoading();
 			switch (result) {

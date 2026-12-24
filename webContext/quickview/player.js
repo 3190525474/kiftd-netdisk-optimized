@@ -556,6 +556,17 @@
 		window.addEventListener('resize', function () { layoutPlayer(); });
 	}
 
+	document.addEventListener('visibilitychange', function () {
+		if (!document.hidden) return;
+		try {
+			if (window.__kfPlayer && typeof window.__kfPlayer.pause === 'function') window.__kfPlayer.pause();
+		} catch (e) {}
+		try {
+			var vs = document.querySelectorAll('video, audio');
+			for (var i = 0; i < vs.length; i++) { try { vs[i].pause(); } catch (e2) {} }
+		} catch (e) {}
+	});
+
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', boot);
 	} else {

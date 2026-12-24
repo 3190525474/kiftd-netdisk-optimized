@@ -75,7 +75,22 @@
 		} catch (e) {}
 	}
 
+	function pauseMediaOnHide() {
+		try {
+			document.addEventListener('visibilitychange', function () {
+				if (!document.hidden) return;
+				try {
+					var els = document.querySelectorAll('video, audio');
+					for (var i = 0; i < els.length; i++) {
+						try { els[i].pause(); } catch (e) {}
+					}
+				} catch (e) {}
+			});
+		} catch (e) {}
+	}
+
 	function init() {
+		pauseMediaOnHide();
 		apply(preferred());
 		mountButton();
 		mountHead();
