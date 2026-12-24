@@ -1,0 +1,15 @@
+target/
+libs/*.jar
+logs/*.log
+logs/*.txt
+filesystem/fileblocks/*
+conf/account.properties
+conf/server.properties
+*.tmp
+.DS_Store
+.idea/
+filesystem/
+logs/
+conf/
+*.klog
+*.class

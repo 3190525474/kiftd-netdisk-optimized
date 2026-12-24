@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+	<base href="/">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+	<title>文件分享 · KIFT</title>
+	<link rel="icon" type="image/x-icon" href="/css/icon.png">
+	<link rel="stylesheet" href="/css/bootstrap.min.css">
+	<link rel="stylesheet" href="/css/extras.css?v=20261224">
+</head>
+<body class="kf-share">
+	<div class="kf-share-wrap">
+		<div class="kf-share-head">
+			<div class="kf-share-brand">
+				<span class="lg"><span class="glyphicon glyphicon-cloud" aria-hidden="true"></span></span>
+				<span id="shBrand">KIFT 文件分享</span>
+			</div>
+			<button type="button" class="kf-theme-toggle" id="shTheme"></button>
+		</div>
+		<div class="kf-share-card">
+			<h1 class="kf-share-title" id="shTitle">正在加载分享内容…</h1>
+			<p class="kf-share-sub" id="shSub"></p>
+			<div class="kf-share-pwdbox" id="shPwdBox" style="display:none;">
+				<input id="shPwdInput" type="password" maxlength="32" placeholder="请输入分享提取码">
+				<button type="button" class="kf-share-btn" id="shPwdBtn">解锁查看</button>
+			</div>
+			<div class="kf-share-crumb" id="shCrumb"></div>
+			<div class="kf-share-list" id="shList"></div>
+			<div class="kf-share-msg" id="shMsg"></div>
+		</div>
+		<div class="kf-share-foot" id="shFoot">由 KIFT 私有云盘提供文件分享服务</div>
+	</div>
+	<script type="text/javascript" src="/js/site.js?v=20261224"></script>
+	<script type="text/javascript" src="/js/theme.js?v=20261224"></script>
+	<script type="text/javascript" src="/js/share.js?v=20261224"></script>
+</body>
+</html>

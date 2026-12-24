@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="renderer" content="webkit">
+	<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+	<title>KIFT · 管理后台</title>
+	<link rel="icon" type="image/x-icon" href="/css/icon.png" />
+	<link rel="stylesheet" href="/css/bootstrap.min.css">
+	<link rel="stylesheet" href="css/admin.css?v=20261224">
+	<link rel="stylesheet" href="/css/extras.css?v=20261224">
+</head>
+<body>
+	<div class="ad-app" id="adApp" style="display:none;">
+		<aside class="ad-side">
+			<div class="ad-brand">
+				<span class="ad-logo"><span class="glyphicon glyphicon-cloud" aria-hidden="true"></span></span>
+				<span>
+					<strong>KIFT 管理后台</strong>
+					<small>ADMIN CONSOLE</small>
+				</span>
+			</div>
+			<nav class="ad-nav" id="adNav">
+				<button type="button" data-panel="overview" class="active"><span class="glyphicon glyphicon-dashboard"></span>概览</button>
+				<button type="button" data-panel="server"><span class="glyphicon glyphicon-cog"></span>服务器</button>
+				<button type="button" data-panel="appearance"><span class="glyphicon glyphicon-picture"></span>站点外观</button>
+				<button type="button" data-panel="accounts"><span class="glyphicon glyphicon-user"></span>账户管理</button>
+				<button type="button" data-panel="signup"><span class="glyphicon glyphicon-lock"></span>注册与安全</button>
+				<button type="button" data-panel="security"><span class="glyphicon glyphicon-shield"></span>安全中心</button>
+				<button type="button" data-panel="logs"><span class="glyphicon glyphicon-list-alt"></span>审计日志</button>
+			</nav>
+			<div class="ad-side-foot">
+				<a href="/home.html"><span class="glyphicon glyphicon-home"></span> 返回网盘首页</a>
+				<a href="/prv/login.html"><span class="glyphicon glyphicon-log-in"></span> 登录页</a>
+				<span>kiftd 1.2.3 · 优化版</span>
+			</div>
+		</aside>
+		<div class="ad-main">
+			<header class="ad-top">
+				<h1 id="adPageTitle">概览</h1>
+				<div class="ad-user">
+					<span class="ad-avatar" id="adAvatar">A</span>
+					<span>管理员：<b id="curAdmin">--</b></span>
+					<button type="button" class="ad-btn small" id="btnTopRefresh"><span class="glyphicon glyphicon-refresh"></span> 刷新</button>
+					<button type="button" class="ad-btn small" id="btnLogout"><span class="glyphicon glyphicon-off"></span> 退出</button>
+				</div>
+			</header>
+			<main class="ad-content">
+				<section class="ad-panel active" data-panel="overview">
+					<div class="ad-stats">
+						<div class="ad-stat accent"><div class="num" id="statTotal">0</div><div class="lbl">账户总数</div></div>
+						<div class="ad-stat ok"><div class="num" id="statActive">0</div><div class="lbl">正常使用</div></div>
+						<div class="ad-stat warn"><div class="num" id="statPending">0</div><div class="lbl">待审核</div></div>
+						<div class="ad-stat"><div class="num" id="statDisabled">0</div><div class="lbl">已停用</div></div>
+						<div class="ad-stat"><div class="num" id="statAdmins">0</div><div class="lbl">管理员</div></div>
+					</div>
+					<div class="ad-card">
+						<h2>快捷入口</h2>
+						<p class="ad-desc">在这里统一管理站点外观、账户注册与访问安全；所有修改实时写入 conf/server.properties，前端刷新后立即生效。</p>
+						<div class="ad-row">
+							<button type="button" class="ad-btn primary" data-goto="server"><span class="glyphicon glyphicon-cog"></span> 服务器状态与设置</button>
+							<button type="button" class="ad-btn" data-goto="appearance"><span class="glyphicon glyphicon-picture"></span> 修改站点外观</button>
+							<button type="button" class="ad-btn" data-goto="accounts"><span class="glyphicon glyphicon-plus"></span> 新建账户</button>
+							<button type="button" class="ad-btn" data-goto="signup"><span class="glyphicon glyphicon-lock"></span> 注册与安全策略</button>
+							<button type="button" class="ad-btn" data-goto="logs"><span class="glyphicon glyphicon-list-alt"></span> 查看审计日志</button>
+						</div>
+					</div>
+				</section>
+				<section class="ad-panel" data-panel="server">
+					<div class="ad-card">
+						<div class="ad-row" style="justify-content:space-between;margin-bottom:10px;">
+							<div>
+								<h2>服务器状态与控制</h2>
+								<p class="ad-desc" style="margin-bottom:0;">启动器只负责启动；启动后由网页后端接管运行状态、服务控制、文件管理与全部设置。</p>
+							</div>
+							<div class="ad-row">
+								<a class="ad-btn" href="/home.html"><span class="glyphicon glyphicon-folder-open"></span> 文件管理</a>
+								<button type="button" class="ad-btn" id="btnRefreshServer"><span class="glyphicon glyphicon-refresh"></span> 刷新</button>
+							</div>
+						</div>
+						<div class="ad-srv-grid">
+							<div class="ad-srv-card"><div class="lbl">运行状态</div><div class="val" id="srvRun">--</div></div>
+							<div class="ad-srv-card"><div class="lbl">监听端口</div><div class="val" id="srvPort">--</div></div>
+							<div class="ad-srv-card"><div class="lbl">访问协议</div><div class="val" id="srvProto">--</div></div>
+							<div class="ad-srv-card"><div class="lbl">日志等级</div><div class="val" id="srvLog">--</div></div>
+							<div class="ad-srv-card"><div class="lbl">下载缓存</div><div class="val" id="srvBufferVal">--</div></div>
+							<div class="ad-srv-card"><div class="lbl">已运行</div><div class="val" id="srvUptime">--</div></div>
+							<div class="ad-srv-card wide"><div class="lbl">主文件系统路径</div><div class="val mono" id="srvFs">--</div></div>
+							<div class="ad-srv-card"><div class="lbl">节点数据库</div><div class="val" id="srvDb">--</div></div>
+							<div class="ad-srv-card"><div class="lbl">进程 / Java</div><div class="val small" id="srvProc">--</div></div>
+						</div>
+						<div class="ad-row" style="margin-top:14px;">
+							<button type="button" class="ad-btn primary" id="btnRestartServer"><span class="glyphicon glyphicon-repeat"></span> 重启服务</button>
+							<button type="button" class="ad-btn danger" id="btnStopServer"><span class="glyphicon glyphicon-stop"></span> 停止服务</button>
+							<span class="hint">重启会短暂中断访问并需重新登录；停止后需用启动脚本重新启动。</span>
+						</div>
+						<div class="ad-notice warn" id="srvRestartBanner" style="display:none;"></div>
+					</div>
+
+					<div class="ad-card">
+						<h2>服务器设置</h2>
+						<p class="ad-desc">对应桌面启动器「设置」窗口的全部选项：端口、必须登录、验证码、缓存、日志等级、修改密码、永久资源链接、文件系统路径与扩展存储区；下方高级设置覆盖后端隐藏配置项。保存后热更新项立即生效，端口/存储路径/HTTPS/MySQL 等需重启服务后生效。</p>
+						<div class="ad-subhead">基础设置</div>
+						<div class="ad-grid3">
+							<div class="ad-field">
+								<label for="srvPortInput">端口（1-65535，重启生效）</label>
+								<input class="ad-input" id="srvPortInput" type="number" min="1" max="65535" value="8080">
+							</div>
+							<div class="ad-field">
+								<label for="srvMustLogin">必须登录（是否允许匿名浏览与上传）</label>
+								<select class="ad-select" id="srvMustLogin">
+									<option value="true">需要登录</option>
+									<option value="false">允许匿名访问</option>
+								</select>
+							</div>
+							<div class="ad-field">
+								<label for="srvVc">登录验证码</label>
+								<select class="ad-select" id="srvVc">
+									<option value="STANDARD">标准（图形验证码）</option>
+									<option value="SIMP">简化（简单算术/字符）</option>
+									<option value="CLOSE">关闭</option>
+								</select>
+							</div>
+							<div class="ad-field">
+								<label for="srvBuffer">下载缓存大小（KB，1-65536，重启生效）</label>
+								<input class="ad-input" id="srvBuffer" type="number" min="1" max="65536" value="1024">
+							</div>
+							<div class="ad-field">
+								<label for="srvLogLevel">日志等级</label>
+								<select class="ad-select" id="srvLogLevel">
+									<option value="E">记录全部（E）</option>
+									<option value="R">仅异常（R）</option>
+									<option value="N">不记录（N）</option>
+								</select>
+							</div>
+							<div class="ad-field">
+								<label for="srvChangePwd">允许用户修改密码</label>
+								<select class="ad-select" id="srvChangePwd">
+									<option value="true">允许</option>
+									<option value="false">禁用</option>
+								</select>
+							</div>
+							<div class="ad-field">
+								<label for="srvFileChain">永久资源链接（外链下载）</label>
+								<select class="ad-select" id="srvFileChain">
+									<option value="true">开启</option>
+									<option value="false">关闭</option>
+								</select>
+							</div>
+						</div>
+						<div class="ad-subhead">文件系统路径</div>
+						<div class="ad-field">
+							<label for="srvFsPath">主文件系统路径（填 DEFAULT 使用程序目录下 filesystem；改动需重启）</label>
+							<input class="ad-input" id="srvFsPath" maxlength="500" placeholder="DEFAULT 或绝对路径">
+							<div class="hint" id="srvFsHint"></div>
+						</div>
+						<div class="ad-field">
+							<label>扩展存储区（每行一个已存在且可读写的绝对路径，最多 255 个；改动需重启）</label>
+							<div id="srvExtendList" class="ad-ext-list"></div>
+							<div class="ad-row" style="margin-top:8px;">
+								<button type="button" class="ad-btn small" id="btnAddExtend"><span class="glyphicon glyphicon-plus"></span> 添加扩展存储区</button>
+								<span class="hint" id="srvExtendHint"></span>
+							</div>
+						</div>
+						<details class="ad-details" id="srvAdvanced">
+							<summary>高级设置（HTTPS / 功能开关 / 删除留档 / MySQL）</summary>
+							<div class="ad-grid3" style="margin-top:12px;">
+								<div class="ad-field">
+									<label for="srvHttpsEnable">HTTPS（重启生效）</label>
+									<select class="ad-select" id="srvHttpsEnable">
+										<option value="false">关闭</option>
+										<option value="true">开启</option>
+									</select>
+								</div>
+								<div class="ad-field">
+									<label for="srvHttpsPort">HTTPS 端口（默认 443）</label>
+									<input class="ad-input" id="srvHttpsPort" type="number" min="1" max="65535" value="443">
+								</div>
+								<div class="ad-field">
+									<label for="srvHttpsKeyPass">证书密码（留空保持不变）</label>
+									<input class="ad-input" id="srvHttpsKeyPass" type="password" autocomplete="new-password" placeholder="留空则不修改">
+								</div>
+								<div class="ad-field">
+									<label for="srvRecycleDays">网页回收站保留天数（0=关闭回收站，直接删除）</label>
+									<input class="ad-input" id="srvRecycleDays" type="number" min="0" max="365" value="7">
+								</div>
+								<div class="ad-field">
+									<label for="srvIpXff">X-Forwarded-For 解析</label>
+									<select class="ad-select" id="srvIpXff">
+										<option value="enable">启用</option>
+										<option value="disable">禁用</option>
+									</select>
+								</div>
+								<div class="ad-field">
+									<label for="srvFfmpeg">视频在线解码（FFmpeg）</label>
+									<select class="ad-select" id="srvFfmpeg">
+										<option value="enable">启用</option>
+										<option value="disable">禁用</option>
+									</select>
+								</div>
+								<div class="ad-field">
+									<label for="srvDownloadZip">打包下载（ZIP）</label>
+									<select class="ad-select" id="srvDownloadZip">
+										<option value="enable">启用</option>
+										<option value="disable">禁用</option>
+									</select>
+								</div>
+								<div class="ad-field">
+									<label for="srvWebdav">WebDAV 服务</label>
+									<select class="ad-select" id="srvWebdav">
+										<option value="enable">启用</option>
+										<option value="disable">禁用</option>
+									</select>
+								</div>
+								<div class="ad-field" style="grid-column:span 2;">
+									<label for="srvRecycleBin">删除留档路径（留空禁用；需为已存在可读写的绝对路径）</label>
+									<input class="ad-input" id="srvRecycleBin" maxlength="500" placeholder="留空表示删除文件不归档">
+								</div>
+							</div>
+							<div class="ad-subhead">自定义 MySQL 数据库（需重启生效）</div>
+							<div class="ad-grid3">
+								<div class="ad-field">
+									<label for="srvMysqlEnable">使用 MySQL</label>
+									<select class="ad-select" id="srvMysqlEnable">
+										<option value="false">关闭（内置 H2）</option>
+										<option value="true">开启</option>
+									</select>
+								</div>
+								<div class="ad-field" style="grid-column:span 2;">
+									<label for="srvMysqlUrl">MySQL 地址（host:port/dbname）</label>
+									<input class="ad-input" id="srvMysqlUrl" maxlength="200" placeholder="127.0.0.1:3306/kiftd">
+								</div>
+								<div class="ad-field">
+									<label for="srvMysqlUser">用户名</label>
+									<input class="ad-input" id="srvMysqlUser" maxlength="64" placeholder="root">
+								</div>
+								<div class="ad-field">
+									<label for="srvMysqlPass">密码（留空保持不变）</label>
+									<input class="ad-input" id="srvMysqlPass" type="password" autocomplete="new-password" placeholder="留空则不修改">
+								</div>
+								<div class="ad-field">
+									<label for="srvMysqlTz">时区（可选）</label>
+									<input class="ad-input" id="srvMysqlTz" maxlength="64" placeholder="Asia/Shanghai">
+								</div>
+							</div>
+							<div class="ad-subhead">HTTPS 证书管理</div>
+							<div class="ad-grid3">
+								<div class="ad-field" style="grid-column:span 2;">
+									<label for="srvHttpsCertFile">上传已有证书（.p12 或 .jks，不超过 5MB）</label>
+									<div class="ad-row">
+										<input type="file" id="srvHttpsCertFile" accept=".p12,.jks" class="ad-input" style="padding:6px;">
+										<button type="button" class="ad-btn" id="btnUploadCert">上传证书</button>
+									</div>
+								</div>
+							</div>
+							<div class="ad-grid3">
+								<div class="ad-field">
+									<label for="srvCertHost">自签证书主机名 / 域名</label>
+									<input class="ad-input" id="srvCertHost" maxlength="100" placeholder="例如 drive.example.com 或 192.168.1.10">
+								</div>
+								<div class="ad-field">
+									<label for="srvCertPass">自签证书密码（至少 6 位）</label>
+									<input class="ad-input" id="srvCertPass" type="password" autocomplete="new-password" placeholder="生成 https.p12 的密码">
+								</div>
+								<div class="ad-field" style="justify-content:flex-end;">
+									<label>&nbsp;</label>
+									<button type="button" class="ad-btn" id="btnGenCert"><span class="glyphicon glyphicon-lock"></span> 生成自签证书并开启 HTTPS</button>
+								</div>
+							</div>
+							<div class="hint" style="margin-top:8px;">HTTPS 证书需命名为 https.p12 或 https.jks 并放在程序主目录；切换数据库/HTTPS 前请先备份数据；修改后需重启服务生效。</div>
+						</details>
+						<div class="ad-row" style="margin-top:16px;">
+							<button type="button" class="ad-btn primary" id="btnSaveServer">保存服务器设置</button>
+							<button type="button" class="ad-btn" id="btnReloadServer">重新载入</button>
+						</div>
+					</div>
+
+					<div class="ad-card">
+						<div class="ad-row" style="justify-content:space-between;margin-bottom:10px;">
+							<div>
+								<h2>服务器输出</h2>
+								<p class="ad-desc" style="margin-bottom:0;">原启动器「输出信息」窗口内容，保留最近 160 条。</p>
+							</div>
+							<button type="button" class="ad-btn" id="btnRefreshConsole"><span class="glyphicon glyphicon-refresh"></span> 刷新输出</button>
+						</div>
+						<pre class="ad-log" id="srvConsole">加载中...</pre>
+					</div>
+				</section>
+				<section class="ad-panel" data-panel="appearance">
+					<div class="ad-card">
+						<h2>站点外观</h2>
+						<p class="ad-desc">设置首页/登录页/注册页的标题、副标题、主题色、背景图、公告与页脚。背景图支持 http(s) 地址或以 / 开头的站内路径，留空使用默认渐变。</p>
+						<div class="ad-preview">
+							<span class="dot"></span>
+							<span><strong id="pvTitle">青阳网络文件传输系统</strong><small id="pvSub">KIFT</small></span>
+						</div>
+						<div class="ad-grid2">
+							<div class="ad-field">
+								<label for="setTitle">站点标题</label>
+								<input class="ad-input" id="setTitle" maxlength="40" placeholder="站点标题">
+							</div>
+							<div class="ad-field">
+								<label for="setSubtitle">副标题</label>
+								<input class="ad-input" id="setSubtitle" maxlength="60" placeholder="副标题 / 标语">
+							</div>
+						</div>
+						<div class="ad-grid2">
+							<div class="ad-field">
+								<label for="setAccent">主题色</label>
+								<div class="ad-color-row">
+									<input type="color" id="setAccentPicker" value="#2563eb">
+									<input class="ad-input" id="setAccent" maxlength="7" placeholder="#2563eb">
+								</div>
+							</div>
+							<div class="ad-field">
+								<label for="setBackground">背景图 URL</label>
+								<input class="ad-input" id="setBackground" maxlength="500" placeholder="https://... 或 /路径，留空默认">
+							</div>
+						</div>
+						<div class="ad-field">
+							<label for="setAnnouncement">站点公告</label>
+							<textarea class="ad-textarea" id="setAnnouncement" maxlength="500" placeholder="展示在首页顶部的公告条，留空不显示"></textarea>
+						</div>
+						<div class="ad-field">
+							<label for="setFooter">页脚文字</label>
+							<input class="ad-input" id="setFooter" maxlength="200" placeholder="例如：© 2026 私有网盘">
+						</div>
+						<div class="ad-field">
+							<label for="setLoginText">登录页欢迎语（可选，显示在登录卡片标题下方）</label>
+							<input class="ad-input" id="setLoginText" maxlength="200" placeholder="例如：欢迎使用团队私有云盘，请使用公司邮箱对应的账户登录">
+						</div>
+						<div class="ad-field">
+							<label for="setBackgrounds">背景轮播图（每行一个 http(s) 或 / 开头地址，最多 8 张，每 8 秒切换；背景图 URL 也会加入轮播）</label>
+							<textarea class="ad-textarea" id="setBackgrounds" maxlength="2000" placeholder="https://example.com/bg1.jpg&#10;/images/bg2.jpg"></textarea>
+						</div>
+						<div class="ad-row">
+							<button type="button" class="ad-btn primary" id="btnSaveAppearance">保存外观设置</button>
+							<button type="button" class="ad-btn" id="btnReloadSite">重新载入</button>
+						</div>
+					</div>
+				</section>
+				<section class="ad-panel" data-panel="accounts">
+					<div class="ad-card">
+						<div class="ad-row" style="justify-content:space-between;margin-bottom:14px;">
+							<div>
+								<h2>账户管理</h2>
+								<p class="ad-desc" style="margin-bottom:0;">新建、编辑、审核、停用或删除账户；密码采用 PBKDF2 加盐散列存储，不再明文保存。</p>
+							</div>
+							<div class="ad-row">
+								<input class="ad-input" id="accSearch" placeholder="搜索账户 / 昵称 / 邮箱" style="width:210px;">
+								<button type="button" class="ad-btn" id="btnRefreshAccounts"><span class="glyphicon glyphicon-refresh"></span> 刷新</button>
+								<button type="button" class="ad-btn primary" id="btnNewAccount"><span class="glyphicon glyphicon-plus"></span> 新建账户</button>
+							</div>
+						</div>
+						<div class="ad-tablewrap">
+							<table class="ad-table">
+								<thead>
+									<tr>
+										<th>账户</th>
+										<th>资料</th>
+										<th>角色</th>
+										<th>状态</th>
+										<th>权限</th>
+										<th>分组</th>
+										<th>最近登录</th>
+										<th>操作</th>
+									</tr>
+								</thead>
+								<tbody id="adAccountsBody"></tbody>
+							</table>
+						</div>
+						<div class="ad-empty" id="adAccountsEmpty" style="display:none;">暂无匹配账户</div>
+					</div>
+				</section>
+				<section class="ad-panel" data-panel="signup">
+					<div class="ad-card">
+						<h2>注册与安全策略</h2>
+						<p class="ad-desc">控制访客能否自行注册、是否需要审核或邀请码，以及新账户默认权限与密码最小长度。</p>
+						<div class="ad-field">
+							<label>注册模式</label>
+							<div class="ad-radio-grid">
+								<label class="ad-radio"><input type="radio" name="signupMode" value="CLOSE"><strong>关闭注册</strong><span>仅管理员可创建账户</span></label>
+								<label class="ad-radio"><input type="radio" name="signupMode" value="OPEN"><strong>开放注册</strong><span>注册后直接登录使用</span></label>
+								<label class="ad-radio"><input type="radio" name="signupMode" value="REVIEW"><strong>注册需审核</strong><span>提交后进入待审核，由管理员通过</span></label>
+								<label class="ad-radio"><input type="radio" name="signupMode" value="INVITE"><strong>邀请码注册</strong><span>必须填写正确的邀请码</span></label>
+							</div>
+						</div>
+						<div class="ad-grid2">
+							<div class="ad-field">
+								<label for="signupInvite">邀请码（邀请码模式下必填）</label>
+								<input class="ad-input" id="signupInvite" maxlength="64" placeholder="例如 KIFT-2026">
+							</div>
+							<div class="ad-field">
+								<label for="signupGroup">新用户默认分组（可选）</label>
+								<input class="ad-input" id="signupGroup" maxlength="100" placeholder="例如 family / team">
+							</div>
+						</div>
+						<div class="ad-field">
+							<label>新用户默认权限</label>
+							<div class="ad-checks" id="signupAuthChecks">
+								<label class="ad-check"><input type="checkbox" value="c"> 新建文件夹</label>
+								<label class="ad-check"><input type="checkbox" value="u"> 上传文件</label>
+								<label class="ad-check"><input type="checkbox" value="d"> 删除</label>
+								<label class="ad-check"><input type="checkbox" value="r"> 重命名</label>
+								<label class="ad-check"><input type="checkbox" value="l"> 下载 / 浏览</label>
+								<label class="ad-check"><input type="checkbox" value="m"> 移动 / 复制</label>
+							</div>
+							<div class="hint">如选择“仅下载”可只勾选“下载 / 浏览”，适合只读访客账户。</div>
+						</div>
+						<div class="ad-grid2">
+							<div class="ad-field">
+								<label for="passwordMinLength">密码最小长度（4-32）</label>
+								<input class="ad-input" id="passwordMinLength" type="number" min="4" max="32" value="6">
+							</div>
+							<div class="ad-field">
+								<label for="policyComplex">密码复杂度要求（需同时包含大写、小写与数字）</label>
+								<select class="ad-select" id="policyComplex">
+									<option value="false">关闭（仅校验长度与规则）</option>
+									<option value="true">开启（大小写+数字）</option>
+								</select>
+							</div>
+							<div class="ad-field">
+								<label for="policyExpire">密码有效期（天，0=永不过期；到期后登录需先改密）</label>
+								<input class="ad-input" id="policyExpire" type="number" min="0" max="3650" value="0">
+							</div>
+						</div>
+						<div class="ad-row">
+							<button type="button" class="ad-btn primary" id="btnSaveSignup">保存注册与安全策略</button>
+						</div>
+						<div class="ad-subhead" style="margin-top:22px;">访问与限额（account.properties）</div>
+						<p class="ad-desc">全局默认上传上限与下载限速（可写 500MB、10GB、2MB 等；留空不限制），以及 IP 允许/禁止名单（每行或用分号分隔单个 IPv4/IPv6 地址；同时配置时允许名单优先）。修改即时生效。</p>
+						<div class="ad-grid2">
+							<div class="ad-field">
+								<label for="setDefaultMaxSize">默认上传上限（defaultMaxSize）</label>
+								<input class="ad-input" id="setDefaultMaxSize" maxlength="32" placeholder="例如 10GB，留空不限制">
+							</div>
+							<div class="ad-field">
+								<label for="setDefaultMaxRate">默认下载限速（defaultMaxRate）</label>
+								<input class="ad-input" id="setDefaultMaxRate" maxlength="32" placeholder="例如 2MB（按 MB/s），留空不限制">
+							</div>
+							<div class="ad-field">
+								<label for="setDefaultQuota">默认空间配额（defaultQuota）</label>
+								<input class="ad-input" id="setDefaultQuota" maxlength="32" placeholder="例如 10GB，留空不限制；单账户可在账户管理中覆盖">
+							</div>
+						</div>
+						<div class="ad-grid2">
+							<div class="ad-field">
+								<label for="setIpAllow">IP 允许名单（仅这些 IP 可访问）</label>
+								<textarea class="ad-textarea" id="setIpAllow" maxlength="4000" placeholder="每行一个 IP，例如 192.168.1.10"></textarea>
+							</div>
+							<div class="ad-field">
+								<label for="setIpBanned">IP 禁止名单</label>
+								<textarea class="ad-textarea" id="setIpBanned" maxlength="4000" placeholder="每行一个 IP"></textarea>
+							</div>
+						</div>
+						<div class="ad-field" style="max-width:340px;">
+							<label for="setImportAccount">导入操作归属账户（import.account，选填）</label>
+							<input class="ad-input" id="setImportAccount" maxlength="24" placeholder="留空使用内置 SYS_IN">
+							<div class="hint">仅影响旧版导入功能归属；不会修改已有文件所有者。</div>
+						</div>
+						<div class="ad-row">
+							<button type="button" class="ad-btn primary" id="btnSaveAccess">保存访问策略</button>
+						</div>
+					</div>
+				</section>
+				<section class="ad-panel" data-panel="security">
+					<div class="ad-card">
+						<h2>管理员两步验证（TOTP）</h2>
+						<p class="ad-desc">为当前管理员账户启用基于时间的一次性验证码（兼容 Google Authenticator / 微软 Authenticator 等）。启用后登录后台与网盘均需输入 6 位动态码。</p>
+						<div id="secTotpStatus" class="hint" style="margin-bottom:10px;">加载中...</div>
+						<div id="secTotpSetupBox" style="display:none;">
+							<div class="ad-notice warn">请立即将下面的密钥导入身份验证器，再输入当前动态码完成启用：</div>
+							<div class="ad-field">
+								<label>密钥（Base32，手动添加时填写）</label>
+								<input class="ad-input" id="totpSecretShow" readonly style="font-family:monospace;">
+							</div>
+							<div class="ad-field">
+								<label>otpauth URI（可复制到支持 URI 的验证器）</label>
+								<input class="ad-input" id="totpUriShow" readonly style="font-family:monospace;font-size:12px;">
+							</div>
+							<div class="ad-row">
+								<input class="ad-input" id="totpEnableCode" maxlength="6" inputmode="numeric" placeholder="输入验证器当前 6 位数字" style="width:220px;">
+								<button type="button" class="ad-btn primary" id="btnTotpEnable">验证并启用</button>
+							</div>
+						</div>
+						<div class="ad-row">
+							<button type="button" class="ad-btn primary" id="btnTotpSetup">生成密钥并设置</button>
+							<input class="ad-input" id="totpDisableCode" maxlength="6" inputmode="numeric" placeholder="关闭时输入当前动态码" style="width:220px;">
+							<button type="button" class="ad-btn danger" id="btnTotpDisable">关闭两步验证</button>
+						</div>
+					</div>
+
+					<div class="ad-card">
+						<div class="ad-row" style="justify-content:space-between;margin-bottom:8px;">
+							<div>
+								<h2>在线会话与设备</h2>
+								<p class="ad-desc" style="margin-bottom:0;">查看当前已登录会话（账户、IP、UA、登录与最近活跃时间），可将指定会话或其他会话强制下线。</p>
+							</div>
+							<div class="ad-row">
+								<button type="button" class="ad-btn" id="btnSecRefresh"><span class="glyphicon glyphicon-refresh"></span> 刷新</button>
+								<button type="button" class="ad-btn danger" id="btnKickAll">下线其他全部会话</button>
+							</div>
+						</div>
+						<div id="secSessions" class="ad-small-list">加载中...</div>
+					</div>
+
+					<div class="ad-card">
+						<h2>最近登录历史</h2>
+						<p class="ad-desc">最近 60 条成功登录记录（账户、IP、浏览器标识与时间）。</p>
+						<div id="secLoginHistory" class="ad-small-list">加载中...</div>
+					</div>
+
+					<div class="ad-card">
+						<h2>邮件服务（SMTP）</h2>
+						<p class="ad-desc">用于发送找回密码验证码、账户审核结果与登录异常提醒。支持 none / SSL / STARTTLS 与 AUTH LOGIN。</p>
+						<div class="ad-grid3">
+							<div class="ad-field">
+								<label for="mailHost">SMTP 服务器</label>
+								<input class="ad-input" id="mailHost" maxlength="200" placeholder="例如 smtp.example.com">
+							</div>
+							<div class="ad-field">
+								<label for="mailPort">端口</label>
+								<input class="ad-input" id="mailPort" type="number" min="1" max="65535" value="25">
+							</div>
+							<div class="ad-field">
+								<label for="mailSecure">加密方式</label>
+								<select class="ad-select" id="mailSecure">
+									<option value="none">不加密（明文/内网中继）</option>
+									<option value="ssl">SSL/TLS（通常 465）</option>
+									<option value="starttls">STARTTLS（通常 587）</option>
+								</select>
+							</div>
+							<div class="ad-field">
+								<label for="mailUser">用户名（可留空，匿名中继）</label>
+								<input class="ad-input" id="mailUser" maxlength="200" placeholder="user@example.com">
+							</div>
+							<div class="ad-field">
+								<label for="mailPass">密码 / 授权码（留空保持不变）</label>
+								<input class="ad-input" id="mailPass" type="password" autocomplete="new-password" placeholder="留空则不修改">
+							</div>
+							<div class="ad-field">
+								<label for="mailFrom">发件人地址</label>
+								<input class="ad-input" id="mailFrom" maxlength="200" placeholder="例如 noreply@example.com">
+							</div>
+							<div class="ad-field" style="grid-column:span 2;">
+								<label for="mailSiteUrl">站点访问地址（用于邮件中的链接，可选）</label>
+								<input class="ad-input" id="mailSiteUrl" maxlength="300" placeholder="例如 https://drive.example.com">
+							</div>
+						</div>
+						<div class="ad-row">
+							<button type="button" class="ad-btn primary" id="btnSaveMail">保存邮件配置</button>
+							<input class="ad-input" id="mailTestTo" type="email" placeholder="测试收件邮箱" style="width:230px;">
+							<button type="button" class="ad-btn" id="btnTestMail">发送测试邮件</button>
+						</div>
+					</div>
+
+					<div class="ad-card">
+						<h2>内容去重与索引</h2>
+						<p class="ad-desc">相同内容（SHA-256 哈希一致）的文件只保存一份物理文件块，其余文件共享引用；升级前的历史文件可在此建立索引以参与后续去重。</p>
+						<div id="secDedup" class="ad-notice">加载中...</div>
+						<div class="ad-row" style="margin-top:10px;">
+							<button type="button" class="ad-btn" id="btnRebuildDedup"><span class="glyphicon glyphicon-refresh"></span> 为现有文件重建去重索引</button>
+							<span class="hint">文件较多/体积较大时耗时较长，请耐心等待完成（不要关闭页面）。</span>
+						</div>
+					</div>
+
+					<div class="ad-card">
+						<h2>站内通知广播</h2>
+						<p class="ad-desc">向全部账户推送一条站内通知（显示在网盘页顶部铃铛中）。</p>
+						<div class="ad-grid2">
+							<div class="ad-field">
+								<label for="broadcastTitle">通知标题</label>
+								<input class="ad-input" id="broadcastTitle" maxlength="100" placeholder="例如：系统维护通知">
+							</div>
+						</div>
+						<div class="ad-field">
+							<label for="broadcastContent">通知内容</label>
+							<textarea class="ad-textarea" id="broadcastContent" maxlength="2000" placeholder="例如：今晚 23:00 将进行短时维护，届时服务可能中断 1-2 分钟。"></textarea>
+						</div>
+						<div class="ad-row"><button type="button" class="ad-btn primary" id="btnBroadcast">发送广播通知</button></div>
+					</div>
+
+					<div class="ad-card">
+						<h2>配置备份与恢复</h2>
+						<p class="ad-desc">导出/恢复 server.properties 与 account.properties（站点外观、服务器设置、账户与权限、策略配置）；恢复前会自动备份当前配置到 conf/backup-时间戳。文件数据位于 filesystem 目录，请另行备份。</p>
+						<div class="ad-row">
+							<button type="button" class="ad-btn" id="btnExportBackup"><span class="glyphicon glyphicon-download-alt"></span> 导出配置备份</button>
+							<input type="file" id="backupFile" accept=".zip" class="ad-input" style="padding:6px;width:280px;">
+							<button type="button" class="ad-btn danger" id="btnImportBackup">从备份恢复</button>
+						</div>
+					</div>
+				</section>
+
+				<section class="ad-panel" data-panel="logs">
+					<div class="ad-card">
+						<div class="ad-row" style="justify-content:space-between;margin-bottom:12px;">
+							<div>
+								<h2>审计日志</h2>
+								<p class="ad-desc" style="margin-bottom:0;">展示最近日志文件内容（已移除明文密码记录）。登录、注册、管理员操作均会记录。</p>
+							</div>
+							<div class="ad-row">
+								<input class="ad-input" id="logFilter" placeholder="筛选关键字（如账户/Upload/Share/错误）" style="width:230px;">
+								<button type="button" class="ad-btn" id="btnRefreshLogs"><span class="glyphicon glyphicon-refresh"></span> 刷新日志</button>
+								<button type="button" class="ad-btn" id="btnExportLogs"><span class="glyphicon glyphicon-download-alt"></span> 导出日志</button>
+							</div>
+						</div>
+						<pre class="ad-log" id="adLog">加载中...</pre>
+					</div>
+				</section>
+				<!-- PART2b -->
+			</main>
+		</div>
+	</div>
+	<div class="ad-modal-mask" id="accountModal">
+		<div class="ad-modal" role="dialog" aria-modal="true">
+			<h3 id="accModalTitle">新建账户</h3>
+			<p class="ad-desc">账户名创建后不可修改；编辑时密码留空表示保持原密码不变。</p>
+			<div class="ad-grid2">
+				<div class="ad-field">
+					<label for="fAccount">账户名</label>
+					<input class="ad-input" id="fAccount" maxlength="24" placeholder="3-24 位字母、数字、_ . -">
+				</div>
+				<div class="ad-field">
+					<label for="fPwd">密码（新建必填）</label>
+					<input class="ad-input" id="fPwd" type="password" placeholder="留空则不改密码" autocomplete="new-password">
+				</div>
+			</div>
+			<div class="ad-grid2">
+				<div class="ad-field">
+					<label for="fRole">角色</label>
+					<select class="ad-select" id="fRole">
+						<option value="user">普通用户 user</option>
+						<option value="guest">访客 guest</option>
+						<option value="admin">管理员 admin</option>
+					</select>
+				</div>
+				<div class="ad-field">
+					<label for="fStatus">状态</label>
+					<select class="ad-select" id="fStatus">
+						<option value="active">正常 active</option>
+						<option value="pending">待审核 pending</option>
+						<option value="disabled">已停用 disabled</option>
+					</select>
+				</div>
+			</div>
+			<div class="ad-field">
+				<label>权限</label>
+				<div class="ad-checks" id="accAuthChecks">
+					<label class="ad-check"><input type="checkbox" value="c"> 新建文件夹</label>
+					<label class="ad-check"><input type="checkbox" value="u"> 上传文件</label>
+					<label class="ad-check"><input type="checkbox" value="d"> 删除</label>
+					<label class="ad-check"><input type="checkbox" value="r"> 重命名</label>
+					<label class="ad-check"><input type="checkbox" value="l"> 下载 / 浏览</label>
+					<label class="ad-check"><input type="checkbox" value="m"> 移动 / 复制</label>
+				</div>
+			</div>
+			<div class="ad-grid2">
+				<div class="ad-field">
+					<label for="fNickname">昵称（选填）</label>
+					<input class="ad-input" id="fNickname" maxlength="32" placeholder="显示名称">
+				</div>
+				<div class="ad-field">
+					<label for="fEmail">邮箱（选填）</label>
+					<input class="ad-input" id="fEmail" type="email" maxlength="100" placeholder="name@example.com">
+				</div>
+			</div>
+			<div class="ad-field">
+				<label for="fGroup">分组（选填）</label>
+				<input class="ad-input" id="fGroup" maxlength="100" placeholder="例如 team / family">
+			</div>
+			<div class="ad-grid2">
+				<div class="ad-field">
+					<label for="fMaxSize">上传上限（选填，留空跟随全局）</label>
+					<input class="ad-input" id="fMaxSize" maxlength="32" placeholder="例如 10GB、500MB">
+				</div>
+				<div class="ad-field">
+					<label for="fMaxRate">下载限速（选填，留空跟随全局）</label>
+					<input class="ad-input" id="fMaxRate" maxlength="32" placeholder="例如 2MB、500KB">
+				</div>
+			</div>
+			<div class="ad-grid2">
+				<div class="ad-field">
+					<label for="fQuota">空间配额（选填，留空跟随全局默认）</label>
+					<input class="ad-input" id="fQuota" maxlength="32" placeholder="例如 10GB；留空跟随全局">
+				</div>
+				<div class="ad-field">
+					<label for="fForcePwd">登录安全</label>
+					<label class="ad-check" style="display:inline-flex;align-items:center;gap:6px;padding:9px 10px;border:1px solid var(--ad-border);border-radius:9px;">
+						<input type="checkbox" id="fForcePwd"> 下次登录强制修改密码
+					</label>
+				</div>
+			</div>
+			<div class="ad-modal-foot">
+				<button type="button" class="ad-btn" id="btnCancelAccount">取消</button>
+				<button type="button" class="ad-btn primary" id="btnSaveAccount">保存账户</button>
+			</div>
+		</div>
+	</div>
+	<div class="ad-deny" id="adDeny">
+		<div class="ad-deny-card">
+			<div class="big"><span class="glyphicon glyphicon-lock"></span></div>
+			<h2 style="margin:0 0 8px;">需要超级管理员权限</h2>
+			<p style="color:#7d8aa3;font-size:13px;line-height:1.7;">当前会话未登录或不属于管理员账户，无法访问管理后台。</p>
+			<div class="ad-row" style="justify-content:center;margin-top:18px;">
+				<a class="ad-btn primary" href="/prv/login.html">前往登录</a>
+				<a class="ad-btn" href="/home.html">返回首页</a>
+			</div>
+		</div>
+	</div>
+	<div class="ad-srv-overlay" id="srvOverlay">
+		<div class="ad-srv-overlay-card">
+			<div class="ad-spin" aria-hidden="true"></div>
+			<h3 id="srvOverlayTitle">正在重启服务…</h3>
+			<p id="srvOverlayText"></p>
+		</div>
+	</div>
+	<div class="ad-toast" id="adToast"></div>
+	<script type="text/javascript" src="/js/site.js?v=20261224"></script>
+	<script type="text/javascript" src="/js/theme.js?v=20261224"></script>
+	<script type="text/javascript" src="js/admin.js?v=20261224"></script>
+</body>
+</html>

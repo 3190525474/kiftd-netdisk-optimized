@@ -1,0 +1,101 @@
+<!doctype html>
+<!-- KIFT-Player 播放页（支持横竖屏 / 滑动手势 / 长按快进快退） -->
+<html>
+
+<head>
+	<base href="/">
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+	<meta name="renderer" content="webkit">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+	<meta name="theme-color" content="#0b0f17">
+	<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+	<title>KIFT · 视频播放</title>
+	<link rel="stylesheet" href="css/bootstrap.min.css">
+	<link rel="stylesheet" href="css/overrall.min.css">
+	<link rel="stylesheet" href="css/video-js.min.css">
+	<link rel="stylesheet" href="css/player.css?v=20261224d">
+	<link rel="icon" type="image/x-icon" href="css/player.png" />
+</head>
+
+<body class="kp-body">
+	<header class="kp-topbar">
+		<div class="kp-topbar-in">
+			<button id="closeBtn" type="button" class="kp-back" onclick="reMainPage()">
+				<span class="glyphicon glyphicon-chevron-left" aria-hidden="true"></span><span>返回网盘</span>
+			</button>
+			<div class="kp-titles">
+				<strong id="vname">加载中...</strong>
+				<small>KIFT · 视频播放</small>
+			</div>
+		</div>
+	</header>
+
+	<main class="kp-main">
+		<div class="kp-stage">
+			<div class="kp-frame" id="kpFrame">
+				<div id="playerbox" class="kp-playerbox">
+					<div class="kp-loading" id="kpLoading">
+						<img alt="loading..." src="css/loading.gif">
+						<span>加载中...</span>
+					</div>
+					<div id="playerMassage" class="kp-msg"></div>
+				</div>
+
+				<button type="button" class="kp-fsback" id="kpFsBackBtn" title="退出全屏返回" aria-label="退出全屏返回" style="display:none;">
+					<span class="glyphicon glyphicon-chevron-left" aria-hidden="true"></span><span>返回</span>
+				</button>
+
+				<div class="kp-tools">
+					<button type="button" class="kp-tool" id="kpSetBtn" title="播放设置" aria-label="播放设置">
+						<span class="glyphicon glyphicon-cog" aria-hidden="true"></span>
+					</button>
+					<button type="button" class="kp-tool" id="kpRotateLandBtn" title="横屏全屏播放" aria-label="横屏全屏播放">
+						<span class="glyphicon glyphicon-resize-full" aria-hidden="true"></span>
+					</button>
+					<button type="button" class="kp-tool" id="kpRotatePortBtn" title="竖屏播放" aria-label="竖屏播放" style="display:none;">
+						<span class="glyphicon glyphicon-resize-small" aria-hidden="true"></span>
+					</button>
+				</div>
+
+				<div class="kp-toast" id="kpToast"></div>
+
+				<div class="kp-setpanel" id="kpSetPanel">
+					<div class="kp-setrow">
+						<span class="kp-setlabel">滑动快进倍率</span>
+						<div class="kp-ratebtns" id="kpSeekRates">
+							<button type="button" data-rate="0.5">0.5×</button>
+							<button type="button" data-rate="1">1×</button>
+							<button type="button" data-rate="2">2×</button>
+							<button type="button" data-rate="3">3×</button>
+						</div>
+					</div>
+					<div class="kp-setrow">
+						<span class="kp-setlabel">长按快进倍速</span>
+						<div class="kp-ratebtns" id="kpHoldRates">
+							<button type="button" data-rate="1.5">1.5×</button>
+							<button type="button" data-rate="2">2×</button>
+							<button type="button" data-rate="3">3×</button>
+						</div>
+					</div>
+					<div class="kp-settip">左右滑动画面快进/快退（满宽 = 60 秒 × 倍率）<br>长按左半屏连续快退，长按右半屏按倍速快进</div>
+					<button type="button" class="kp-setclose" id="kpSetClose">完成</button>
+				</div>
+			</div>
+		</div>
+
+		<div class="kp-meta">
+			<span class="kp-chip"><span class="glyphicon glyphicon-user" aria-hidden="true"></span> <span id="vcreator">加载中...</span></span>
+			<span class="kp-chip"><span class="glyphicon glyphicon-calendar" aria-hidden="true"></span> <span id="vcdate">加载中...</span></span>
+			<span class="kp-chip"><span class="glyphicon glyphicon-file" aria-hidden="true"></span> <span id="vsize">加载中...</span></span>
+			<span class="kp-spacer"></span>
+			<a id="kpDownload" class="kp-dl" href="javascript:void(0);"><span class="glyphicon glyphicon-cloud-download" aria-hidden="true"></span> 下载视频</a>
+		</div>
+	</main>
+</body>
+<script type="text/javascript" src="js/jquery-1.12.4.min.js"></script>
+<script type="text/javascript" src="js/bootstrap.min.js"></script>
+<script type="text/javascript" src="js/video.min.js"></script>
+<script type="text/javascript" src="quickview/kplayer.min.js"></script>
+<script type="text/javascript" src="quickview/player.js?v=20261224e"></script>
+</html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+	<base href="/">
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+	<meta name="renderer" content="webkit">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+	<title>KIFT · 注册</title>
+	<link rel="icon" type="image/x-icon" href="css/icon.png" />
+	<link rel="stylesheet" href="css/bootstrap.min.css">
+	<link rel="stylesheet" href="css/auth.css?v=20261224">
+	<link rel="stylesheet" href="css/extras.css?v=20261224">
+</head>
+<body class="kf-auth">
+	<div class="auth-shell">
+		<section class="auth-hero">
+			<div class="auth-brand">
+				<span class="auth-logo"><span class="glyphicon glyphicon-cloud" aria-hidden="true"></span></span>
+				<span>
+					<strong id="authTitle">青阳网络文件传输系统</strong>
+					<small id="authSubtitle">KIFT</small>
+				</span>
+			</div>
+			<div>
+				<h1>创建账户<br>开始使用私有云盘</h1>
+				<p>注册后即可在电脑与手机之间随时互传文件，管理个人文件夹与分享内容。</p>
+				<ul class="auth-points">
+					<li><span class="glyphicon glyphicon-ok"></span> 弱密码会被拒绝，账户更安全</li>
+					<li><span class="glyphicon glyphicon-ok"></span> 支持昵称、邮箱等个人资料</li>
+					<li><span class="glyphicon glyphicon-ok"></span> 可配置邀请码 / 注册审核</li>
+				</ul>
+			</div>
+			<div style="position:relative;z-index:1;font-size:12px;opacity:.75;" id="authFooter">KIFT · Private Cloud Drive</div>
+		</section>
+		<section class="auth-card">
+			<h2>注册新账户</h2>
+			<p class="auth-sub" id="signupHint">填写以下信息创建您的账户</p>
+			<div id="alertbox" class="auth-alert" role="alert"></div>
+			<form id="signupForm" autocomplete="off" novalidate>
+				<div class="auth-field">
+					<label for="accountid">账户名</label>
+					<div class="auth-input-wrap">
+						<span class="glyphicon glyphicon-user" aria-hidden="true"></span>
+						<input id="accountid" name="accountid" type="text" placeholder="3-24 位字母、数字、下划线" autocomplete="username" autocapitalize="off" spellcheck="false">
+					</div>
+					<div class="auth-hint">以字母或数字开头，可使用下划线、点、短横线</div>
+				</div>
+				<div class="auth-extra-field">
+					<div class="auth-field">
+						<label for="nickname">昵称（选填）</label>
+						<div class="auth-input-wrap">
+							<span class="glyphicon glyphicon-tag" aria-hidden="true"></span>
+							<input id="nickname" name="nickname" type="text" placeholder="显示名称" maxlength="32">
+						</div>
+					</div>
+				</div>
+				<div class="auth-field">
+					<label for="email">邮箱（选填）</label>
+					<div class="auth-input-wrap">
+						<span class="glyphicon glyphicon-envelope" aria-hidden="true"></span>
+						<input id="email" name="email" type="email" placeholder="name@example.com" maxlength="100">
+					</div>
+				</div>
+				<div class="auth-field">
+					<label for="accountpwd">密码</label>
+					<div class="auth-input-wrap">
+						<span class="glyphicon glyphicon-lock" aria-hidden="true"></span>
+						<input id="accountpwd" name="accountpwd" type="password" placeholder="设置登录密码" autocomplete="new-password">
+					</div>
+					<div class="auth-strength"><i id="pwdStrengthBar"></i></div>
+					<div class="auth-hint" id="pwdHint">至少 6 位，不能与账户名相同或全部相同字符</div>
+				</div>
+				<div class="auth-field">
+					<label for="repaccountpwd">确认密码</label>
+					<div class="auth-input-wrap">
+						<span class="glyphicon glyphicon-lock" aria-hidden="true"></span>
+						<input id="repaccountpwd" name="repaccountpwd" type="password" placeholder="再次输入密码" autocomplete="new-password">
+					</div>
+				</div>
+				<div class="auth-field" id="inviteBox" style="display:none;">
+					<label for="inviteCode">邀请码</label>
+					<div class="auth-input-wrap">
+						<span class="glyphicon glyphicon-gift" aria-hidden="true"></span>
+						<input id="inviteCode" name="inviteCode" type="text" placeholder="请输入管理员提供的邀请码" autocomplete="off">
+					</div>
+				</div>
+				<div class="auth-field" id="vercodebox" style="display:none;">
+					<label for="vercode">安全验证</label>
+					<div class="auth-input-wrap auth-captcha">
+						<input id="vercode" name="vercode" type="text" placeholder="请输入验证码" autocomplete="off">
+						<img id="showvercode" alt="点击刷新验证码" src="" title="点击刷新验证码">
+					</div>
+				</div>
+				<button type="submit" id="signupBtn" class="auth-btn">创建账户</button>
+			</form>
+			<div class="auth-links">
+				<span>已有账户？<a href="/prv/login.html">返回登录</a></span>
+				<a href="/home.html">先逛逛首页</a>
+			</div>
+		</section>
+	</div>
+	<script type="text/javascript" src="js/jquery-1.12.4.min.js"></script>
+	<script type="text/javascript" src="js/jsencrypt.min.js"></script>
+	<script type="text/javascript" src="js/site.js?v=20261224"></script>
+	<script type="text/javascript" src="js/theme.js?v=20261224"></script>
+	<script type="text/javascript" src="js/signup.js?v=20261224"></script>
+</body>
+</html>

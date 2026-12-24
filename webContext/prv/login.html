@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+	<base href="/">
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+	<meta name="renderer" content="webkit">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+	<title>KIFT · 登录</title>
+	<link rel="icon" type="image/x-icon" href="css/icon.png" />
+	<link rel="stylesheet" href="css/bootstrap.min.css">
+	<link rel="stylesheet" href="css/auth.css?v=20261224">
+	<link rel="stylesheet" href="css/extras.css?v=20261224">
+</head>
+<body class="kf-auth">
+	<div class="auth-shell">
+		<section class="auth-hero">
+			<div class="auth-brand">
+				<span class="auth-logo"><span class="glyphicon glyphicon-cloud" aria-hidden="true"></span></span>
+				<span>
+					<strong id="authTitle">青阳网络文件传输系统</strong>
+					<small id="authSubtitle">KIFT</small>
+				</span>
+			</div>
+			<div>
+				<h1>你的私有文件中心<br>随时随地，安全访问</h1>
+				<p>支持大文件上传下载、在线视频播放、文档与图片预览，电脑与手机浏览器均可流畅使用。</p>
+				<ul class="auth-points">
+					<li><span class="glyphicon glyphicon-ok"></span> 多端自适应，手机触控友好</li>
+					<li><span class="glyphicon glyphicon-ok"></span> 细粒度权限与安全审计</li>
+					<li><span class="glyphicon glyphicon-ok"></span> 管理员可自定义站点标题与外观</li>
+				</ul>
+			</div>
+			<div style="position:relative;z-index:1;font-size:12px;opacity:.75;" id="authFooter">KIFT · Private Cloud Drive</div>
+		</section>
+		<section class="auth-card">
+			<h2>欢迎回来</h2>
+			<p class="auth-sub">请登录您的账户以继续访问文件</p>
+			<p class="auth-sub" id="loginWelcome" style="display:none;color:var(--kf-primary);font-weight:600;"></p>
+			<div id="alertbox" class="auth-alert" role="alert"></div>
+			<form id="loginForm" autocomplete="on" novalidate>
+				<div class="auth-field">
+					<label for="accountid">账户名</label>
+					<div class="auth-input-wrap">
+						<span class="glyphicon glyphicon-user" aria-hidden="true"></span>
+						<input id="accountid" name="accountid" type="text" placeholder="请输入账户名" autocomplete="username" autocapitalize="off" spellcheck="false">
+					</div>
+				</div>
+				<div class="auth-field">
+					<label for="accountpwd">密码</label>
+					<div class="auth-input-wrap">
+						<span class="glyphicon glyphicon-lock" aria-hidden="true"></span>
+						<input id="accountpwd" name="accountpwd" type="password" placeholder="请输入密码" autocomplete="current-password">
+						<button type="button" class="auth-eye" id="togglePwd" aria-label="显示或隐藏密码"><span class="glyphicon glyphicon-eye-open"></span></button>
+					</div>
+				</div>
+				<div class="auth-field" id="vercodebox" style="display:none;">
+					<label for="vercode">安全验证</label>
+					<div class="auth-input-wrap auth-captcha">
+						<input id="vercode" name="vercode" type="text" placeholder="请输入验证码" autocomplete="off">
+						<img id="showvercode" alt="点击刷新验证码" src="" title="点击刷新验证码">
+					</div>
+				</div>
+				<button type="submit" id="loginBtn" class="auth-btn">登 录</button>
+			</form>
+			<div class="auth-links">
+				<span id="signupBox" style="display:none;">还没有账户？<a href="/prv/signup.html">立即注册</a></span>
+				<a href="javascript:void(0)" id="forgotLink">忘记密码</a>
+				<a href="/home.html" id="guestLink">先逛逛首页</a>
+			</div>
+			<div class="auth-footer-note" id="authNote"></div>
+		</section>
+	</div>
+	<script type="text/javascript" src="js/jquery-1.12.4.min.js"></script>
+	<script type="text/javascript" src="js/jsencrypt.min.js"></script>
+	<script type="text/javascript" src="js/site.js?v=20261224"></script>
+	<script type="text/javascript" src="js/theme.js?v=20261224"></script>
+	<script type="text/javascript" src="js/login.js?v=20261224"></script>
+</body>
+</html>

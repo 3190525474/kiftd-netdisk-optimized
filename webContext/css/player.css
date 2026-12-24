@@ -1,0 +1,741 @@
+@charset "UTF-8";
+/* ============================================================
+   KIFT 播放页主题（player.css）· 深色影院风格 + 响应式
+   仅外观样式，不涉及业务逻辑
+   ============================================================ */
+
+:root {
+	--kp-bg: #0b0f17;
+	--kp-text: #eef2fa;
+	--kp-muted: #93a0b8;
+	--kp-border: rgba(255, 255, 255, .10);
+	--kp-primary: #3b7bff;
+	--kp-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
+}
+
+html,
+body {
+	height: 100%;
+}
+
+body.kp-body {
+	margin: 0;
+	min-height: 100%;
+	font-family: var(--kp-font);
+	color: var(--kp-text);
+	background-color: var(--kp-bg);
+	background-image:
+		radial-gradient(900px 480px at 12% -10%, rgba(47, 107, 255, .22), transparent 60%),
+		radial-gradient(800px 420px at 100% 0%, rgba(120, 80, 255, .16), transparent 55%),
+		linear-gradient(180deg, #0b0f17 0%, #0d1220 55%, #0b0f17 100%);
+	background-attachment: fixed;
+	-webkit-font-smoothing: antialiased;
+	font-size: 14px;
+}
+
+/* 顶部栏 */
+.kp-topbar {
+	position: sticky;
+	top: 0;
+	z-index: 20;
+	background: rgba(11, 15, 23, .74);
+	-webkit-backdrop-filter: saturate(160%) blur(14px);
+	backdrop-filter: saturate(160%) blur(14px);
+	border-bottom: 1px solid var(--kp-border);
+}
+
+.kp-topbar-in {
+	max-width: 1240px;
+	margin: 0 auto;
+	padding: 10px 20px;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+}
+
+.kp-back {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	height: 36px;
+	padding: 0 12px;
+	border-radius: 10px;
+	border: 1px solid var(--kp-border);
+	background: rgba(255, 255, 255, .06);
+	color: #e8eefb;
+	font-family: inherit;
+	font-size: 13px;
+	cursor: pointer;
+	transition: background-color .16s ease, border-color .16s ease;
+	white-space: nowrap;
+}
+
+.kp-back:hover {
+	background: rgba(255, 255, 255, .12);
+	border-color: rgba(255, 255, 255, .2);
+}
+
+.kp-back .glyphicon {
+	font-size: 11px;
+	top: 0;
+}
+
+.kp-titles {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	line-height: 1.28;
+}
+
+.kp-titles strong {
+	font-size: 14.5px;
+	font-weight: 600;
+	color: #f2f6ff;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.kp-titles small {
+	font-size: 11px;
+	color: var(--kp-muted);
+	letter-spacing: .4px;
+	white-space: nowrap;
+}
+
+/* 主体 */
+.kp-main {
+	max-width: 1240px;
+	margin: 0 auto;
+	padding: 16px 20px 40px;
+}
+
+.kp-stage {
+	width: 100%;
+	display: flex;
+	justify-content: center;
+}
+
+.kp-playerbox {
+	position: relative;
+	width: 100%;
+	max-width: 1180px;
+	margin: 0 auto;
+	aspect-ratio: 16 / 9;
+	background: #000;
+	border-radius: 18px;
+	overflow: hidden;
+	box-shadow: 0 24px 70px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .06);
+	transition: width .25s ease;
+}
+
+.kp-playerbox .video-js {
+	position: absolute;
+	inset: 0;
+	width: 100% !important;
+	height: 100% !important;
+	background: #000;
+	outline: none;
+}
+
+.kp-playerbox video {
+	outline: none;
+}
+
+.kp-loading {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	color: var(--kp-muted);
+	font-size: 13px;
+}
+
+.kp-loading img {
+	width: 28px;
+	height: 28px;
+	opacity: .9;
+}
+
+.kp-msg {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	padding: 20px;
+	background: radial-gradient(500px 260px at 50% 40%, rgba(47, 107, 255, .22), transparent 70%), #05070c;
+}
+
+.kp-msg:empty {
+	display: none;
+}
+
+.kp-msg h2 {
+	font-size: 18px;
+	font-weight: 600;
+	margin: 0 0 8px;
+	color: #eaf1ff;
+}
+
+.kp-msg h3 {
+	font-size: 15px;
+	margin: 0 0 8px;
+	color: #bcd0ff;
+}
+
+.kp-msg p {
+	font-size: 12.5px;
+	color: var(--kp-muted);
+	margin: 0;
+}
+
+.kp-msg #transcodeProgress {
+	font-size: 20px;
+	font-weight: 700;
+	color: #7fb0ff;
+}
+
+/* 信息条 */
+.kp-meta {
+	max-width: 1180px;
+	margin: 14px auto 0;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	padding: 12px 14px;
+	border-radius: 14px;
+	background: rgba(255, 255, 255, .045);
+	border: 1px solid var(--kp-border);
+}
+
+.kp-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 28px;
+	padding: 0 10px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, .06);
+	border: 1px solid rgba(255, 255, 255, .08);
+	font-size: 12px;
+	color: #c7d2e6;
+	white-space: nowrap;
+}
+
+.kp-chip .glyphicon {
+	font-size: 11px;
+	color: #8ea3c7;
+	top: 0;
+}
+
+.kp-spacer {
+	flex: 1 1 0;
+}
+
+.kp-dl {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 32px;
+	padding: 0 14px;
+	border-radius: 10px;
+	background: linear-gradient(135deg, #2f6bff, #6aa4ff);
+	color: #fff !important;
+	font-size: 12.5px;
+	font-weight: 500;
+	text-decoration: none !important;
+	box-shadow: 0 6px 16px rgba(47, 107, 255, .35);
+	transition: filter .15s ease;
+	white-space: nowrap;
+}
+
+.kp-dl:hover {
+	filter: brightness(1.06);
+}
+
+.kp-dl .glyphicon {
+	font-size: 11px;
+	top: 0;
+}
+
+/* video.js 默认皮肤微调：大播放按钮居中圆角、控制栏渐变 */
+.kp-playerbox .video-js .vjs-big-play-button {
+	left: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	margin: 0;
+	width: 74px;
+	height: 74px;
+	line-height: 74px;
+	font-size: 30px;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(15, 23, 42, .62);
+	-webkit-backdrop-filter: blur(6px);
+	backdrop-filter: blur(6px);
+	box-shadow: 0 10px 30px rgba(0, 0, 0, .4);
+	transition: background-color .18s ease;
+}
+
+.kp-playerbox .video-js .vjs-big-play-button:hover,
+.kp-playerbox .video-js .vjs-big-play-button:focus {
+	background: rgba(47, 107, 255, .92);
+}
+
+.kp-playerbox .video-js .vjs-big-play-button .vjs-icon-placeholder:before {
+	line-height: 74px;
+}
+
+.kp-playerbox .video-js .vjs-control-bar {
+	height: 44px;
+	font-size: 13px;
+	background: linear-gradient(180deg, rgba(8, 12, 20, 0), rgba(8, 12, 20, .88));
+}
+
+.kp-playerbox .video-js .vjs-progress-control .vjs-progress-holder {
+	height: 4px;
+	border-radius: 999px;
+}
+
+.kp-playerbox .video-js .vjs-play-progress {
+	background: var(--kp-primary);
+}
+
+.kp-playerbox .video-js .vjs-slider {
+	background-color: rgba(255, 255, 255, .22);
+}
+
+/* 响应式 */
+@media (max-width: 767px) {
+	.kp-topbar-in {
+		padding: 8px 12px;
+		gap: 8px;
+	}
+
+	.kp-back {
+		height: 34px;
+		padding: 0 10px;
+		font-size: 12.5px;
+	}
+
+	.kp-titles strong {
+		font-size: 13px;
+	}
+
+	.kp-titles small {
+		display: none;
+	}
+
+	.kp-main {
+		padding: 10px 12px 30px;
+	}
+
+	.kp-playerbox {
+		border-radius: 14px;
+	}
+
+	.kp-meta {
+		margin-top: 10px;
+		padding: 10px;
+		gap: 6px;
+		border-radius: 12px;
+	}
+
+	.kp-chip {
+		height: 26px;
+		padding: 0 8px;
+		font-size: 11px;
+	}
+
+	.kp-spacer {
+		display: none;
+	}
+
+	.kp-dl {
+		height: 30px;
+		padding: 0 12px;
+		font-size: 12px;
+	}
+
+	.kp-playerbox .video-js .vjs-big-play-button {
+		width: 58px;
+		height: 58px;
+		line-height: 58px;
+		font-size: 24px;
+	}
+
+	.kp-playerbox .video-js .vjs-big-play-button .vjs-icon-placeholder:before {
+		line-height: 58px;
+	}
+
+	.kp-playerbox .video-js .vjs-control-bar {
+		height: 40px;
+		font-size: 12px;
+	}
+}
+
+/* ==================== 手势 / 横竖屏 / 设置面板 ==================== */
+.kp-frame {
+	position: relative;
+	width: 100%;
+	max-width: 1180px;
+	margin: 0 auto;
+	transition: width .25s ease;
+}
+
+.kp-frame .kp-playerbox {
+	width: 100%;
+	max-width: none;
+	margin: 0;
+}
+
+.kp-playerbox {
+	touch-action: pan-y;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.kp-playerbox.kp-seeking {
+	touch-action: none;
+}
+
+.kp-frame:fullscreen {
+	width: 100% !important;
+	height: 100%;
+	max-width: none !important;
+	background: #000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.kp-frame:-webkit-full-screen {
+	width: 100% !important;
+	height: 100%;
+	max-width: none !important;
+	background: #000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.kp-frame:fullscreen .kp-playerbox {
+	width: 100% !important;
+	height: 100%;
+	aspect-ratio: auto !important;
+	border-radius: 0;
+	box-shadow: none;
+	margin: 0;
+}
+
+.kp-frame:-webkit-full-screen .kp-playerbox {
+	width: 100% !important;
+	height: 100%;
+	aspect-ratio: auto !important;
+	border-radius: 0;
+	box-shadow: none;
+	margin: 0;
+}
+
+.kp-frame::backdrop {
+	background: #000;
+}
+
+.kp-tools {
+	position: absolute;
+	top: 10px;
+	right: 10px;
+	z-index: 12;
+	display: flex;
+	gap: 6px;
+}
+
+.kp-tool {
+	width: 34px;
+	height: 34px;
+	padding: 0;
+	border: 1px solid rgba(255, 255, 255, .14);
+	border-radius: 10px;
+	background: rgba(10, 15, 25, .55);
+	color: #fff;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 13px;
+	cursor: pointer;
+	opacity: .78;
+	-webkit-backdrop-filter: blur(8px);
+	backdrop-filter: blur(8px);
+	transition: opacity .16s ease, background-color .16s ease, border-color .16s ease;
+}
+
+.kp-tool:hover,
+.kp-tool.active {
+	opacity: 1;
+	background: rgba(47, 107, 255, .88);
+	border-color: transparent;
+}
+
+.kp-tool .glyphicon {
+	top: 0;
+}
+
+.kp-toast {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	z-index: 14;
+	max-width: 88%;
+	padding: 9px 16px;
+	border-radius: 999px;
+	background: rgba(8, 12, 20, .74);
+	border: 1px solid rgba(255, 255, 255, .14);
+	color: #fff;
+	font-size: 13px;
+	font-weight: 500;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity .14s ease;
+	-webkit-backdrop-filter: blur(8px);
+	backdrop-filter: blur(8px);
+	font-variant-numeric: tabular-nums;
+}
+
+.kp-toast.show {
+	opacity: 1;
+}
+
+/* 播放设置面板 */
+.kp-setpanel {
+	position: absolute;
+	right: 10px;
+	top: 52px;
+	z-index: 16;
+	width: 300px;
+	max-width: calc(100% - 20px);
+	padding: 12px 14px;
+	border-radius: 14px;
+	background: rgba(10, 15, 26, .95);
+	border: 1px solid rgba(255, 255, 255, .12);
+	box-shadow: 0 18px 50px rgba(0, 0, 0, .5);
+	display: none;
+	-webkit-backdrop-filter: blur(14px);
+	backdrop-filter: blur(14px);
+	color: #e8eefb;
+	text-align: left;
+}
+
+.kp-setpanel.open {
+	display: block;
+}
+
+.kp-setrow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-bottom: 10px;
+	flex-wrap: wrap;
+}
+
+.kp-setlabel {
+	font-size: 12.5px;
+	color: #c7d2e6;
+	white-space: nowrap;
+}
+
+.kp-ratebtns {
+	display: inline-flex;
+	gap: 4px;
+	padding: 3px;
+	border-radius: 10px;
+	background: rgba(255, 255, 255, .07);
+}
+
+.kp-ratebtns button {
+	min-width: 42px;
+	height: 28px;
+	padding: 0 8px;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	color: #aebbd0;
+	font-size: 12px;
+	font-family: inherit;
+	cursor: pointer;
+	transition: background-color .14s ease, color .14s ease;
+}
+
+.kp-ratebtns button:hover {
+	color: #fff;
+}
+
+.kp-ratebtns button.active {
+	background: var(--kp-primary);
+	color: #fff;
+	font-weight: 600;
+}
+
+.kp-settip {
+	font-size: 11.5px;
+	line-height: 1.7;
+	color: #8f9db5;
+	margin: 2px 0 10px;
+}
+
+.kp-setclose {
+	width: 100%;
+	height: 32px;
+	border: 0;
+	border-radius: 9px;
+	background: rgba(255, 255, 255, .1);
+	color: #e8eefb;
+	font-size: 12.5px;
+	font-family: inherit;
+	cursor: pointer;
+	transition: background-color .14s ease;
+}
+
+.kp-setclose:hover {
+	background: var(--kp-primary);
+}
+
+@media (max-width: 767px) {
+	.kp-tools {
+		top: 8px;
+		right: 8px;
+		gap: 5px;
+	}
+
+	.kp-tool {
+		width: 32px;
+		height: 32px;
+		border-radius: 9px;
+	}
+
+	.kp-toast {
+		font-size: 12px;
+		padding: 8px 13px;
+	}
+
+	.kp-setpanel {
+		top: 48px;
+		right: 8px;
+	}
+}
+/* fullscreen back button */
+.kp-fsback {
+	position: absolute;
+	left: 10px;
+	top: 10px;
+	z-index: 13;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	height: 34px;
+	padding: 0 12px;
+	border: 1px solid rgba(255, 255, 255, .14);
+	border-radius: 10px;
+	background: rgba(10, 15, 25, .55);
+	color: #fff;
+	font-size: 13px;
+	font-family: inherit;
+	cursor: pointer;
+	-webkit-backdrop-filter: blur(8px);
+	backdrop-filter: blur(8px);
+	transition: background-color .16s ease;
+	white-space: nowrap;
+}
+
+.kp-fsback:hover {
+	background: rgba(47, 107, 255, .88);
+}
+
+.kp-fsback .glyphicon {
+	top: 0;
+	font-size: 11px;
+}
+
+@media (max-width: 767px) {
+	.kp-fsback {
+		left: 8px;
+		top: 8px;
+		height: 32px;
+		padding: 0 10px;
+		font-size: 12.5px;
+		border-radius: 9px;
+	}
+}
+
+/* vertical centering of the player + meta group in the viewport (inline mode) */
+html {
+	height: auto;
+	min-height: 100%;
+}
+
+body.kp-body {
+	height: auto;
+	min-height: 100vh;
+	min-height: 100dvh;
+	display: flex;
+	flex-direction: column;
+}
+
+.kp-topbar {
+	flex: 0 0 auto;
+}
+
+.kp-main {
+	flex: 1 1 auto;
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-start;
+}
+
+.kp-stage {
+	margin-top: auto;
+}
+
+.kp-meta {
+	margin-bottom: auto;
+}
+
+/* equal top/bottom padding so the centered group is optically balanced */
+.kp-main {
+	padding-top: 16px;
+	padding-bottom: 16px;
+}
+
+@media (max-width: 767px) {
+	.kp-main {
+		padding-top: 10px;
+		padding-bottom: 10px;
+	}
+}
+
+/* controls fade out fast once inactive (2s auto-hide) */
+.kp-playerbox .video-js.vjs-user-inactive.vjs-playing .vjs-control-bar {
+	opacity: 0 !important;
+	visibility: hidden !important;
+	transition: opacity .2s ease, visibility .2s ease !important;
+	pointer-events: none;
+}

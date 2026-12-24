@@ -1,0 +1,831 @@
+<!doctype html>
+<!-- 青阳网络文件传输系统 kiftd v1.2.2-RELEASE · 界面美化版（仅静态页面改动） -->
+<html>
+
+<head>
+	<base href="/">
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+	<meta name="renderer" content="webkit">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+	<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+	<meta http-equiv="Pragma" content="no-cache">
+	<meta http-equiv="Expires" content="0">
+	<title>KIFT · 青阳网盘</title>
+	<!-- Bootstrap基本框架 -->
+	<link rel="stylesheet" href="css/bootstrap.min.css">
+	<!-- 全局样式 -->
+	<link rel="stylesheet" href="css/overrall.min.css">
+	<!-- 图片查看器插件 -->
+	<link rel="stylesheet" href="css/viewer.min.css">
+	<!-- 音乐播放器插件 -->
+	<link rel="stylesheet" href="css/APlayer.min.css">
+	<!-- 新版界面主题 -->
+	<link rel="stylesheet" href="css/cloud.css?v=20261224">
+	<!-- 站点定制与交互增强 -->
+	<link rel="stylesheet" href="css/site.css?v=20261224">
+	<link rel="stylesheet" href="css/extras.css?v=20261224">
+	<!-- 页面图标 -->
+	<link rel="icon" type="image/x-icon" href="css/icon.png" />
+	<!--[if lt IE 9]>
+      <script src="js/html5shiv.min.js"></script>
+      <script src="js/respond.min.js"></script>
+	<![endif]-->
+</head>
+
+<body class="kf-body view-grid">
+	<!-- 顶部导航栏 -->
+	<header class="kf-header">
+		<div class="kf-header-inner">
+			<a class="kf-brand" href="javascript:void(0);" onclick="showFolderView('root')" title="回到根目录">
+				<span class="kf-logo"><span class="glyphicon glyphicon-cloud" aria-hidden="true"></span></span>
+				<span class="kf-brand-text">
+					<strong>青阳网盘</strong>
+					<small>KIFT · 本地文件中心</small>
+				</span>
+			</a>
+			<div class="kf-header-actions">
+				<button type="button" class="kf-btn hidden-xs" onclick="refreshFolderView()" title="刷新文件列表">
+					<span class="glyphicon glyphicon-refresh" aria-hidden="true"></span><span>刷新</span>
+				</button>
+				<span id="tb"></span>
+			</div>
+		</div>
+	</header>
+
+	<main class="kf-main">
+		<!-- 路径 & 状态信息 -->
+		<section class="kf-hero">
+			<div class="kf-crumbs" id="kfCrumbs">
+				<span class="kf-crumb-label">当前位置</span>
+				<span class="kf-crumb kf-crumb-cur">加载中...</span>
+			</div>
+			<div class="kf-hero-meta">
+				<span class="kf-chip" id="kfStats">--</span>
+				<span class="kf-chip kf-chip-time"><span class="glyphicon glyphicon-time" aria-hidden="true"></span> 同步于 <span id="publishTime">--</span></span>
+				<span class="kf-chip kf-chip-os hidden-xs"><span class="glyphicon glyphicon-hdd" aria-hidden="true"></span> <span id="serverOS">加载中...</span></span>
+			</div>
+			<div class="kf-mobile-bar visible-xs-block">
+				<span id="tb2"></span>
+				<button type="button" class="btn btn-link" onclick="refreshFolderView()">刷新 <span class="glyphicon glyphicon-refresh" aria-hidden="true"></span></button>
+			</div>
+		</section>
+
+		<!-- 工具面板 + 文件区 -->
+		<section class="kf-board" id="filetable" unselectable="on" onselectstart="return false;" style="-moz-user-select: none;">
+			<div class="kf-toolbar">
+				<div class="kf-toolbar-row">
+					<a id="filetableheadera" href="javascript:void(0);" class="kf-folder-title" data-toggle="modal" data-target="#folderInfoModal" title="查看文件夹详情">
+						<span class="kf-folder-ic"><span id="folderIconSpan" class="glyphicon glyphicon-folder-close"></span></span>
+						<span class="kf-folder-name"><span id="currentFolderName"></span><span id="mdropdownicon"></span></span>
+					</a>
+					<button type="button" class="kf-btn kf-btn-soft kf-upbtn" id="kfUpBtn" onclick="returnPF()" title="返回上一级">
+						<span class="glyphicon glyphicon-level-up" aria-hidden="true"></span><span>返回上一级</span>
+					</button>
+					<ul id="parentFolderList" style="display:none;"></ul>
+					<div class="kf-toolbar-spacer"></div>
+					<div class="kf-seg" id="kfViewToggle" role="group" aria-label="视图切换">
+						<button type="button" class="kf-seg-btn" data-view="grid" title="缩略图视图" aria-label="缩略图视图"><span class="glyphicon glyphicon-th-large"></span></button>
+						<button type="button" class="kf-seg-btn" data-view="list" title="列表视图" aria-label="列表视图"><span class="glyphicon glyphicon-th-list"></span></button>
+					</div>
+					<ul class="kf-nav kf-nav-actions">
+						<li class="kf-nav-selectli"><button type="button" class="kf-btn" id="kfSelectToggleBtn" title="进入多选模式"><span class="glyphicon glyphicon-ok" aria-hidden="true"></span><span id="kfSelectToggleTx">选择</span></button></li>
+						<li id="packageDownloadBox"></li>
+						<li class="dropdown" id="operationMenuBox">
+							<a href="javascript:void(0);" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
+								<span class="glyphicon glyphicon-cog"></span> 操作 <span class="caret"></span>
+							</a>
+							<ul class="dropdown-menu dropdown-menu-right" id="fileListDropDown">
+								<li id="uploadFileButtonLi"><a href="javascript:void(0);">上传文件 <span class="pull-right"><span class="glyphicon glyphicon-arrow-up" aria-hidden="true"></span>+U</span></a></li>
+								<li id="uploadFolderButtonLi"><a href="javascript:void(0);">上传文件夹 <span class="pull-right"><span class="glyphicon glyphicon-arrow-up" aria-hidden="true"></span>+F</span></a></li>
+								<li role="separator" class="divider"></li>
+								<li id="createFolderButtonLi"><a href="javascript:void(0);">新建文件夹 <span class="pull-right"><span class="glyphicon glyphicon-arrow-up" aria-hidden="true"></span>+N</span></a></li>
+								<li role="separator" class="divider"></li>
+								<li id="copyFileButtonLi"><a href="javascript:void(0);"><span id="copySignTx">复制 <span class="pull-right"><span class="glyphicon glyphicon-arrow-up" aria-hidden="true"></span>+C</span></span></a></li>
+								<li id="cutFileButtonLi"><a href="javascript:void(0);"><span id="cutSignTx">剪切 <span class="pull-right"><span class="glyphicon glyphicon-arrow-up" aria-hidden="true"></span>+X</span></span></a></li>
+								<li id="stickFileButtonLi" class="hidden"><a href="javascript:void(0);"><span id="stickSignTx">粘贴<span id="stickFilesCount"></span> <span class="pull-right"><span class="glyphicon glyphicon-arrow-up" aria-hidden="true"></span>+V</span></span></a></li>
+								<li id="deleteSeelectFileButtonLi"><a href="javascript:void(0);">删除 <span class="pull-right"><span class="glyphicon glyphicon-arrow-up" aria-hidden="true"></span>+D</span></a></li>
+							</ul>
+						</li>
+					</ul>
+				</div>
+				<div class="kf-toolbar-row">
+					<div class="kf-search">
+						<span class="glyphicon glyphicon-search kf-search-ic" aria-hidden="true"></span>
+						<input id="sreachKeyWordIn" type="text" class="form-control" placeholder="搜索当前文件夹内的文件…（以 all: 开头可全局搜索）" autocomplete="off">
+						<button id="searchbtn" type="button" class="kf-search-btn" onclick="doSearchFile()">搜索</button>
+					</div>
+					<span id="kfSearchTip" class="kf-search-tip" style="display:none;"></span>
+				</div>
+			</div>
+
+			<!-- 多选模式操作条 -->
+			<div id="kfSelectBar" class="kf-selectbar">
+				<span class="kf-select-count">已选 <b id="kfSelCount">0</b> 项</span>
+				<div class="kf-select-acts">
+					<button type="button" class="kf-btn" id="kfSelAllBtn">全选</button>
+					<button type="button" class="kf-btn" id="kfSelDownloadBtn"><span class="glyphicon glyphicon-briefcase" aria-hidden="true"></span> 打包下载</button>
+					<button type="button" class="kf-btn kf-btn-danger" id="kfSelDeleteBtn"><span class="glyphicon glyphicon-trash" aria-hidden="true"></span> 删除</button>
+				</div>
+			</div>
+
+			<!-- 缩略图网格视图 -->
+			<div id="kfGrid" class="kf-grid"></div>
+
+			<!-- 空状态 -->
+			<div id="kfEmpty" class="kf-empty">
+				<div class="kf-empty-icon"><span class="glyphicon glyphicon-folder-open" aria-hidden="true"></span></div>
+				<div class="kf-empty-title" id="kfEmptyTitle">这里还没有内容</div>
+				<div class="kf-empty-sub" id="kfEmptySub">上传文件或新建文件夹，开始整理你的文件</div>
+			</div>
+
+			<!-- 列表视图 -->
+			<div class="kf-tablewrap" id="kfTableWrap">
+				<table class="table table-hover kf-table">
+					<thead>
+						<tr>
+							<th onclick="sortbyfn()">文件名<span id="sortByFN" aria-hidden="true"></span></th>
+							<th class="hidden-xs" onclick="sortbycd()">创建日期<span id="sortByCD" aria-hidden="true"></span></th>
+							<th onclick="sortbyfs()">大小<span id="sortByFS" aria-hidden="true"></span></th>
+							<th class="hidden-xs" onclick="sortbycn()">创建者<span id="sortByCN" aria-hidden="true"></span></th>
+							<th onclick="showOriginFolderView()">操作<span id="sortByOR" aria-hidden="true"></span></th>
+						</tr>
+					</thead>
+					<tbody id="foldertable"></tbody>
+				</table>
+			</div>
+		</section>
+	</main>
+
+<!-- 登录模态框 -->
+	<div class="modal fade bs-example-modal-sm" id="loginModal" tabindex="-1" role="dialog"
+		aria-labelledby="loginModelTitle">
+		<div class="modal-dialog modal-sm" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+					<h4 class="modal-title" id="loginModelTitle">
+						<span class="glyphicon glyphicon-user"></span> 账户登录
+					</h4>
+				</div>
+				<div class="modal-body">
+					<form class="form-horizontal">
+						<div class="form-group" id="accountidbox">
+							<label for="accountid" id="accountidtitle" class="col-sm-3 control-label">账户:</label>
+							<div class="col-sm-9">
+								<input type="text" class="form-control" id="accountid" placeholder="请输入账户……">
+							</div>
+						</div>
+						<div class="form-group" id="accountpwdbox">
+							<label for="accountpwd" id="accountpwdtitle" class="col-sm-3 control-label">密码:</label>
+							<div class="col-sm-9">
+								<input type="password" class="form-control" id="accountpwd" placeholder="请输入密码……">
+							</div>
+						</div>
+						<div class="form-group hidden" id="vercodebox"></div>
+						<div id="alertbox" role="alert"></div>
+					</form>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+					<button type="button" id="dologinButton" class="btn btn-primary" onclick="dologin()">登录</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- end 登录 -->
+	<!-- 注销提示框 -->
+	<div class="modal fade bs-example-modal-sm" id="logoutModal" tabindex="-1" role="dialog"
+		aria-labelledby="logoutModelTitle">
+		<div class="modal-dialog modal-sm" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+					<h4 class="modal-title" id="logoutModelTitle">
+						<span class="glyphicon glyphicon-comment"></span> 注销
+					</h4>
+				</div>
+				<div class="modal-body">
+					<h5>提示：您确认要注销么？</h5>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+					<button type="button" class="btn btn-danger" onclick="dologout()">注销</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- end 注销 -->
+	<!-- 新建文件夹框 -->
+	<div class="modal fade" id="newFolderModal" tabindex="-1" role="dialog" aria-labelledby="newFolderlMolderTitle">
+		<div class="modal-dialog" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+					<h4 class="modal-title" id="newFolderlMolderTitle">
+						<span class="glyphicon glyphicon-folder-open"></span> 新建文件夹
+					</h4>
+				</div>
+				<div class="modal-body">
+					<form class="form-horizontal">
+						<div class="form-group" id="foldernamebox">
+							<label for="folderid" id="foldernametitle" class="col-sm-3 control-label">新建文件夹：</label>
+							<div class="col-sm-9">
+								<div class="input-group">
+									<input type="text" class="form-control" id="foldername" placeholder="请输入新文件夹的名称……"
+										folderConstraintLevel="0">
+									<div class="input-group-btn">
+										<button type="button" class="btn btn-default dropdown-toggle"
+											data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+											&nbsp;<span id="newfoldertype">公开的</span>&nbsp;<span class="caret"></span>
+										</button>
+										<ul id="foldertypelist" class="dropdown-menu dropdown-menu-right">
+										</ul>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div id="folderalert" role="alert"></div>
+					</form>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+					<button type="button" class="btn btn-primary" onclick="createfolder()">创建</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- end 创建文件夹 -->
+	<!-- 删除文件夹提示框 -->
+	<div class="modal fade bs-example-modal-sm" id="deleteFolderModal" tabindex="-1" role="dialog"
+		aria-labelledby="deleteFolderModelTitle">
+		<div class="modal-dialog modal-sm" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+					<h4 class="modal-title" id="deleteFolderModelTitle">
+						<span class="glyphicon glyphicon-comment"></span> 删除文件夹
+					</h4>
+				</div>
+				<div class="modal-body">
+					<h5 id="deleteFolderMessage"></h5>
+				</div>
+				<div class="modal-footer">
+					<button id="cancelDeleteFolderBtn" type="button" class="btn btn-default"
+						data-dismiss="modal">取消</button>
+					<span id="deleteFolderBox"></span>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- end 删除文件夹 -->
+	<!-- 重命名文件夹框 -->
+	<div class="modal fade" id="renameFolderModal" tabindex="-1" role="dialog"
+		aria-labelledby="renameFolderMolderTitle">
+		<div class="modal-dialog" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+					<h4 class="modal-title" id="renameFolderMolderTitle">
+						<span class="glyphicon glyphicon-wrench"></span> 编辑文件夹
+					</h4>
+				</div>
+				<div class="modal-body">
+					<form class="form-horizontal">
+						<div class="form-group" id="folderrenamebox">
+							<label for="folderid" id="foldernametitle" class="col-sm-3 control-label">编辑文件夹：</label>
+							<div class="col-sm-9">
+								<div class="input-group">
+									<input type="text" class="form-control" id="newfoldername" placeholder="请输入文件夹的名称……"
+										folderConstraintLevel="0">
+									<div class="input-group-btn">
+										<button type="button" class="btn btn-default dropdown-toggle"
+											data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+											&nbsp;<span id="editfoldertype">公开的</span>&nbsp;<span class="caret"></span>
+										</button>
+										<ul id="editfoldertypelist" class="dropdown-menu dropdown-menu-right">
+										</ul>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div id="editfolderalert" role="alert"></div>
+					</form>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+					<span id="renameFolderBox"></span>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- end 重命名文件夹 -->
+	<!-- 上传文件框 -->
+	<div class="modal fade" id="uploadFileModal" tabindex="-1" role="dialog" aria-labelledby="uploadFileMolderTitle">
+		<div class="modal-dialog" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+					<h4 class="modal-title" id="uploadFileMolderTitle">
+						<span class="glyphicon glyphicon-cloud-upload"></span> 上传文件
+					</h4>
+				</div>
+				<div class="modal-body">
+					<h5>
+						选择文件：<span id="selectcount"></span>
+					</h5>
+					<input type="text" id="filepath" class="form-control" onclick="checkpath()" onfocus="this.blur()"
+						placeholder="请点击选择要上传的文件……"> <input type="file" id="uploadfile" style="display: none;"
+						onchange="getInputUpload()" multiple="multiple"> <br />
+					<h5>
+						上传进度：<span id="filecount"></span>
+					</h5>
+					<div class="progress">
+						<div id="pros" class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0"
+							aria-valuemax="100" style="width: 0%;">
+							<span class="sr-only"></span>
+						</div>
+					</div>
+					<h5>上传状态：</h5>
+					<div class="panel panel-default">
+						<div class="panel-body">
+							<div id="uploadstatus" class="uploadstatusbox"></div>
+						</div>
+					</div>
+					<div id="uploadFileAlert" role="alert" class="alert alert-danger"></div>
+					<div id="selectFileUpLoadModelAlert" class="alert alert-danger" role="alert">
+						<h4>提示：存在同名文件！</h4>
+						<p>
+							您要上传的文件“<span id="repeFileName"></span>”已存在于该路径下，您希望：
+						</p>
+						<p>
+							<input id="selectFileUpLoadModelAsAll" type="checkbox">
+							全部应用
+						</p>
+						<p>
+							<button id="uploadcoverbtn" type="button" class="btn btn-danger btn-sm"
+								onclick="selectFileUpLoadModelEnd('cover')">覆盖</button>
+							<button type="button" class="btn btn-default btn-sm"
+								onclick="selectFileUpLoadModelEnd('skip')">跳过</button>
+							<button type="button" class="btn btn-default btn-sm"
+								onclick="selectFileUpLoadModelEnd('both')">保留两者</button>
+						</p>
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-default" onclick='abortUpload()'>取消</button>
+					<button id="umbutton" type='button' class='btn btn-primary'
+						onclick='checkUploadFile()'>开始上传</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- end 上传文件 -->
+	<!-- 上传文件夹框 -->
+	<div class="modal fade" id="importFolderModal" tabindex="-1" role="dialog"
+		aria-labelledby="importFolderMolderTitle">
+		<div class="modal-dialog" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+					<h4 class="modal-title" id="importFolderMolderTitle">
+						<span class="glyphicon glyphicon-cloud-upload"></span> 上传文件夹
+					</h4>
+				</div>
+				<div class="modal-body">
+					<h5>选择文件夹：</h5>
+					<div class="input-group">
+						<input type="text" id="folderpath" class="form-control" onclick="checkimportpath()"
+							onfocus="this.blur()" placeholder="请点击选择要上传的文件夹……" folderConstraintLevel="0">
+						<div class="input-group-btn">
+							<button id="importFolderLevelBtn" type="button" class="btn btn-default dropdown-toggle"
+								data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+								&nbsp;<span id="importfoldertype">公开的</span>&nbsp;<span class="caret"></span>
+							</button>
+							<ul id="importfoldertypelist" class="dropdown-menu dropdown-menu-right">
+							</ul>
+						</div>
+					</div>
+					<input type="file" id="importfolder" style="display: none;" onchange="getInputImport()"
+						multiple="multiple" webkitdirectory="true">
+					<h5>
+						上传进度：<span id="importcount"></span>
+					</h5>
+					<div class="progress">
+						<div id="importpros" class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0"
+							aria-valuemax="100" style="width: 0%;">
+							<span class="sr-only"></span>
+						</div>
+					</div>
+					<h5>上传状态：</h5>
+					<div class="panel panel-default">
+						<div class="panel-body">
+							<div id="importstatus" class="uploadstatusbox"></div>
+						</div>
+					</div>
+					<div id="importFolderAlert" class="alert alert-danger" role="alert"></div>
+					<div id="selectFolderImportModelAlert" class="alert alert-danger" role="alert">
+						<h4>提示：存在同名文件夹！</h4>
+						<p>
+							您要上传的文件夹“<span id="repeFolderName"></span>”已存在于该路径下，您希望：
+						</p>
+						<p>
+							<button id="importcoverbtn" type="button" class="btn btn-danger btn-sm"
+								onclick="importAndCover()">覆盖</button>
+							<button type="button" class="btn btn-default btn-sm" onclick="abortImport()">取消上传</button>
+							<button type="button" class="btn btn-default btn-sm" onclick="importAndBoth()">保留两者</button>
+						</p>
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-default" onclick='abortImport()'>取消</button>
+					<button id="importbutton" type='button' class='btn btn-primary'
+						onclick='checkImportFolder()'>开始上传</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- end 上传文件夹 -->
+	<!-- 下载提示框 -->
+	<div class="modal fade" id="downloadModal" tabindex="-1" role="dialog" aria-labelledby="downloadModelTitle">
+		<div class="modal-dialog modal-sm" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+					<h4 class="modal-title" id="downloadModelTitle">
+						<span class="glyphicon glyphicon-cloud-download"></span> 下载
+					</h4>
+				</div>
+				<div class="modal-body">
+					<h5 id="downloadFileName" class="wordbreak">提示：您确认要下载文件：[]么？</h5>
+					<a href="javascript:void(0);" onclick="$('#downloadURLCollapse').collapse('toggle')">下载链接+</a>
+					<div class="collapse" id="downloadURLCollapse">
+						<div id="downloadHrefBox" class="well well-sm wordbreak"></div>
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+					<span id="downloadFileBox"></span>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- end 下载 -->
+	<!-- 删除提示框 -->
+	<div class="modal fade bs-example-modal-sm" id="deleteFileModal" tabindex="-1" role="dialog"
+		aria-labelledby="deleteFileModelTitle">
+		<div class="modal-dialog modal-sm" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+					<h4 class="modal-title" id="deleteFileModelTitle">
+						<span class="glyphicon glyphicon-comment"></span> 删除文件
+					</h4>
+				</div>
+				<div class="modal-body">
+					<h5 id="deleteFileMessage" class="wordbreak"></h5>
+				</div>
+				<div class="modal-footer">
+					<button id="cancelDeleteFileBox" type="button" class="btn btn-default"
+						data-dismiss="modal">取消</button>
+					<span id="deleteFileBox"></span>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- end 删除提示框 -->
+	<!-- 重命名框 -->
+	<div class="modal fade bs-example-modal-sm" id="renameFileModal" tabindex="-1" role="dialog"
+		aria-labelledby="renameFileMolderTitle">
+		<div class="modal-dialog modal-sm" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+					<h4 class="modal-title" id="renameFileMolderTitle">
+						<span class="glyphicon glyphicon-wrench"></span> 重命名文件
+					</h4>
+				</div>
+				<div class="modal-body">
+					<form class="form-horizontal">
+						<div class="form-group" id="filerenamebox">
+							<label for="folderid" id="filenametitle" class="col-sm-3 control-label">名称：</label>
+							<div class="col-sm-9">
+								<input type="text" class="form-control" id="newfilename" placeholder="请输入文件的名称……">
+							</div>
+						</div>
+						<div id="newFileNamealert" role="alert"></div>
+					</form>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+					<span id="renameFileBox"></span>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- end 重命名 -->
+	<!-- 打包下载提示框 -->
+	<div class="modal fade bs-example-modal-sm" id="downloadAllCheckedModal" tabindex="-1" role="dialog"
+		aria-labelledby="downloadAllCheckedModalTitle">
+		<div class="modal-dialog modal-sm" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+					<h4 class="modal-title" id="downloadAllCheckedModalTitle">
+						<span class="glyphicon glyphicon-cloud-download"></span> 打包下载
+					</h4>
+				</div>
+				<div class="modal-body">
+					<h5>
+						<span id="downloadAllCheckedName"></span><span id="downloadAllCheckedLoad"
+							style="text-align: center;"></span>
+					</h5>
+				</div>
+				<div class="modal-footer">
+					<button id="cancelDownloadAllCheckedBtn" type="button" class="btn btn-default"
+						data-dismiss="modal">取消</button>
+					<span id="downloadAllCheckedBox"></span>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- end 打包下载 -->
+	<!--音乐播放模态框-->
+	<div class="modal fade" id="audioPlayerModal" tabindex="-1" role="dialog">
+		<div class="modal-dialog" role="document">
+			<div class="modal-content">
+				<div class="modal-body">
+					<div id="aplayer" class="aplayer"></div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-default" onclick="audio_vulome_down()">
+						<span class="glyphicon glyphicon-volume-down" aria-hidden="true"></span>
+					</button>
+					<button type="button" class="btn btn-default" onclick="audio_vulome_up()">
+						<span class="glyphicon glyphicon-volume-up" aria-hidden="true"></span>
+					</button>
+					<button type="button" class="btn btn-default" onclick="audio_bw()">
+						<span class="glyphicon glyphicon-backward" aria-hidden="true"></span>
+					</button>
+					<button type="button" class="btn btn-primary" id="playOrPause" onclick="audio_playOrPause()">
+						<span class='glyphicon glyphicon-play' aria-hidden='true'></span>
+					</button>
+					<button type="button" class="btn btn-default" onclick="audio_fw()">
+						<span class="glyphicon glyphicon-forward" aria-hidden="true"></span>
+					</button>
+					<button type="button" class="btn btn-default" onclick="closeAudioPlayer()">
+						<span class="glyphicon glyphicon-remove" aria-hidden="true"></span>
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- end 音乐播放 -->
+	<!-- 加载提示框 -->
+	<div id="loadingModal" class="modal fade bs-example-modal-sm" tabindex="-1" role="dialog"
+		aria-labelledby="page is loading">
+		<div class="modal-dialog modal-sm" role="document">
+			<div class="modal-content loading">加载中...</div>
+		</div>
+	</div>
+	<!-- end 加载提示框 -->
+	<!-- 移动文件提示框 -->
+	<div class="modal fade bs-example-modal-sm" id="moveFilesModal" tabindex="-1" role="dialog"
+		aria-labelledby="moveFolderModalTitle">
+		<div class="modal-dialog modal-sm" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+					<h4 class="modal-title" id="moveFolderModalTitle">
+						<span class="glyphicon glyphicon-import"></span> 移动文件
+					</h4>
+				</div>
+				<div class="modal-body">
+					<h5 id="moveFilesMessage"></h5>
+					<div id="selectFileMoveModelAlert" class="alert alert-danger" role="alert">
+						<h4>提示：存在同名文件！</h4>
+						<p>
+							您要移动的文件“<span id="mrepeFileName"></span>”已存在于该路径下，您希望：
+						</p>
+						<p>
+							<input id="selectFileMoveModelAsAll" type="checkbox">
+							全部应用
+						</p>
+						<p>
+							<button id="movecoverbtn" type="button" class="btn btn-danger btn-sm"
+								onclick="selectFileMoveModel('cover')">覆盖</button>
+							<button type="button" class="btn btn-default btn-sm"
+								onclick="selectFileMoveModel('skip')">跳过</button>
+							<button type="button" class="btn btn-default btn-sm"
+								onclick="selectFileMoveModel('both')">保留两者</button>
+						</p>
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button id="cancelMoveFilesBtn" type="button" class="btn btn-default"
+						data-dismiss="modal">取消</button>
+					<span id="moveFilesBox"></span>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- end 移动文件提示框 -->
+	<!-- 文件夹详情模态框 -->
+	<div class="modal fade" id="folderInfoModal" tabindex="-1" role="dialog"
+		aria-labelledby="Folder Informaction Modal">
+		<div class="modal-dialog modal-sm" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+					<h4 class="modal-title" id="myModalLabel">详细信息...</h4>
+				</div>
+				<div class="modal-body">
+					<dl>
+						<dt>文件夹名称：</dt>
+						<dd id="fim_name"></dd>
+						<dt>创建者：</dt>
+						<dd id="fim_creator"></dd>
+						<dt>创建时间：</dt>
+						<dd id="fim_folderCreationDate"></dd>
+						<dt>大小：</dt>
+						<dd id="fim_folderSize"></dd>
+						<dt>文件统计：</dt>
+						<dd><span id="fim_statistics"></span><span id="fim_statistics_total"></span></dd>
+						<dt>文件夹ID：</dt>
+						<dd id="fim_folderId"></dd>
+					</dl>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-primary" data-dismiss="modal">确定</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- end 文件夹详情模态框 -->
+	<!-- 修改密码模态框 -->
+	<div class="modal fade bs-example-modal-sm" id="changePasswordModal" tabindex="-1" role="dialog"
+		aria-labelledby="changePasswordModelTitle">
+		<div class="modal-dialog" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+					<h4 class="modal-title" id="changePasswordModelTitle">
+						<span class="glyphicon glyphicon-edit"></span> 修改密码
+					</h4>
+				</div>
+				<div class="modal-body">
+					<form class="form-horizontal">
+						<div class="form-group" id="changepassword_oldepwdbox">
+							<label for="changepassword_oldpwd" id="changepassword_oldpwdtitle"
+								class="col-sm-3 control-label">旧密码:</label>
+							<div class="col-sm-9">
+								<input type="password" class="form-control" id="changepassword_oldpwd"
+									placeholder="请输入旧密码确认身份……">
+							</div>
+						</div>
+						<div class="form-group" id="changepassword_newpwdbox">
+							<label for="changepassword_newpwd" id="changepassword_newpwdtitle"
+								class="col-sm-3 control-label">新密码:</label>
+							<div class="col-sm-9">
+								<input type="password" class="form-control" id="changepassword_newpwd"
+									placeholder="请输入新密码……">
+							</div>
+						</div>
+						<div class="form-group" id="changepassword_reqnewpwdbox">
+							<label for="changepassword_reqnewpwd" id="changepassword_reqnewpwdtitle"
+								class="col-sm-3 control-label">确认新密码:</label>
+							<div class="col-sm-9">
+								<input type="password" class="form-control" id="changepassword_reqnewpwd"
+									placeholder="请再次输入新密码……">
+							</div>
+						</div>
+						<div id="changepassword_vccodebox" class="form-group"></div>
+						<div id="changepasswordalertbox" class="alert alert-danger" role="alert"></div>
+					</form>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+					<button type="button" id="changePasswordButton" class="btn btn-danger"
+						onclick="doChangePassword()">立即修改</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- end 改密 -->
+	<!-- 永久资源链接显示模态框 -->
+	<div class="modal fade" id="fileChainModal" tabindex="-1" role="dialog" aria-labelledby="chainModalLabel">
+		<div class="modal-dialog modal-sm" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+					<h4 class="modal-title" id="chainModalLabel">
+						<span class="glyphicon glyphicon-link"></span> 资源链接
+					</h4>
+				</div>
+				<div class="modal-body">
+					<textarea id="fileChainTextarea" class="form-control" rows="3" readonly></textarea>
+				</div>
+				<div class="modal-footer">
+					<button id="copyChainBtn" type="button" class="btn btn-info" onclick="copyFileChain()">复制链接</button>
+					<button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- end 永久资源链接 -->
+	<!-- 公告信息栏 -->
+	<div class="modal fade" id="noticeModal" tabindex="-1" role="dialog" aria-labelledby="noticeModalLabel">
+		<div class="modal-dialog modal-lg" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+					<h4 class="modal-title" id="noticeModalLabel">公告信息</h4>
+				</div>
+				<div class="modal-body" style="overflow: scroll;" id="noticeModalBody"></div>
+				<div class="modal-footer">
+					<label class="text-muted"> <input type="checkbox" id="dontShowSomeNoticeAt30Day"> 30天内不再显示相同的公告信息
+					</label>
+					<button type="button" class="btn btn-primary" data-dismiss="modal">关闭</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- end 公告信息栏 -->
+	<!-- 显示公告按钮 -->
+	<div id="shownoticebox" class="shownoticebox text-center hidden">
+		<button type="button" onclick="showNotice()" class="shownoticebutton">
+			<span class="glyphicon glyphicon-bookmark" aria-hidden="true"></span><br />公<br />告
+		</button>
+	</div>
+	<!-- end 显示公告按钮 -->
+	<!-- 返回顶部按钮（隐藏式） -->
+	<div id="gobacktotopbox" class="gobacktopbox text-center hidden">
+		<button type="button" onclick="goBackToTop()" class="gobacktopbutton">
+			返回顶部 <span class="glyphicon glyphicon-eject" aria-hidden="true"></span>
+		</button>
+	</div>
+	<!-- end 返回顶部按钮 -->
+	<!-- 加载余下部分的提示 -->
+	<div id="loadingremaininngbox" class="loadingremaininngbox text-center bg-info hidden">
+		正在加载文件列表：<span id="loadingrate">0%</span>... <span class="glyphicon glyphicon-hourglass"
+			aria-hidden="true"></span>
+	</div>
+	<!-- end 加载余下部分的提示 -->
+
+	<!-- jquery基本框架 -->
+	<script type="text/javascript" src="js/jquery-1.12.4.min.js"></script>
+	<!-- bootstrap基本框架 -->
+	<script type="text/javascript" src="js/bootstrap.min.js"></script>
+	<!-- 加密插件 -->
+	<script type="text/javascript" src="js/jsencrypt.min.js"></script>
+	<!-- 图片查看器 -->
+	<script type="text/javascript" src="js/viewer.min.js"></script>
+	<script type="text/javascript" src="js/jquery-viewer.min.js"></script>
+	<!-- 音乐播放器 -->
+	<script type="text/javascript" src="js/APlayer.min.js"></script>
+	<!-- 页面操作定义 -->
+	<script type="text/javascript" src="js/home.min.js"></script>
+	<!-- 新版界面交互（缩略图网格 / 视图切换 / 面包屑） -->
+	<script type="text/javascript" src="js/cloud.js?v=20261224"></script>
+	<!-- 站点配置与交互增强 -->
+	<script type="text/javascript" src="js/site.js?v=20261224"></script>
+	<script type="text/javascript" src="js/ux.js?v=20261224"></script>
+	<!-- 主题(PWA/暗色)与扩展功能（收藏/最近/回收站/分享/通知/拖拽上传） -->
+	<script type="text/javascript" src="js/theme.js?v=20261224"></script>
+	<script type="text/javascript" src="js/qrcode.js"></script>
+	<script type="text/javascript" src="js/extras.js?v=20261224"></script>
+</body>
+
+</html>
